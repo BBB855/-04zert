@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Таксист</title>
+<style>
+:root{--bg:#fff;--surface:#f5f5f5;--text:#000;--muted:#7a7a7a;--line:#e6e6e6;--ink:#000;--ink-text:#fff;--ok:#12a150;--bad:#d92d20}
+@media(prefers-color-scheme:dark){:root{--bg:#141414;--surface:#1e1e1e;--text:#fff;--muted:#8d8d8d;--line:#2c2c2c;--ink:#fff;--ink-text:#000;--ok:#3ddc84;--bad:#ff6b5e}}
+*{box-sizing:border-box;margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+html,body{height:100%;background:var(--bg);color:var(--text)}
+body{max-width:520px;margin:0 auto;display:flex;flex-direction:column;min-height:100%}
+.hidden{display:none!important}
+button{cursor:pointer;font-size:15px;color:inherit}
+.cta{width:100%;border:1px solid var(--ink);background:var(--ink);color:var(--ink-text);font-weight:500;padding:15px;border-radius:10px}
+.cta:disabled{opacity:.35;cursor:not-allowed}
+.cta.ghost{background:transparent;color:var(--text);border-color:var(--line)}
+.cta.sm{padding:11px;font-size:14px}
+/* login */
+#login{padding:calc(env(safe-area-inset-top,0px) + 56px) 24px 24px;display:flex;flex-direction:column;gap:14px;flex:1;justify-content:center}
+#login h1{font-size:26px;font-weight:600;margin-bottom:6px}
+#login p{font-size:14px;color:var(--muted);margin-bottom:10px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field span{font-size:12px;color:var(--muted)}
+.field input{border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:10px;padding:14px;font-size:16px;outline:0}
+.field input:focus{border-color:var(--ink)}
+/* app */
+#app{display:flex;flex-direction:column;flex:1;min-height:0}
+header{padding:calc(env(safe-area-inset-top,0px) + 16px) 18px 14px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line)}
+header .who{flex:1;min-width:0}
+header b{display:block;font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header small{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.out{border:1px solid var(--line);background:transparent;border-radius:10px;padding:9px 12px;font-size:13px}
+.seg{display:grid;grid-template-columns:1fr 1fr;margin:14px 18px 6px;border:1px solid var(--ink);border-radius:12px;overflow:hidden}
+.seg button{border:0;background:var(--bg);padding:14px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:8px;transition:background .15s}
+.seg button.on{background:var(--ink);color:var(--ink-text)}
+.seg i{width:9px;height:9px;border-radius:50%;background:var(--muted)}
+.seg button.on[data-on="1"] i{background:var(--ok)}
+.stamp{font-size:12px;color:var(--muted);padding:6px 18px 10px}
+#list{flex:1;overflow-y:auto;padding:0 18px 150px;display:flex;flex-direction:column;gap:12px}
+.empty{padding:36px 8px;text-align:center;color:var(--muted);font-size:14px;line-height:1.5}
+.card{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--bg)}
+.card.active{border-color:var(--ink);border-width:2px}
+.card .top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:12px}
+.card .price{font-size:22px;font-weight:600;letter-spacing:-.01em}
+.card .time{font-size:12px;color:var(--muted);text-align:right}
+.pt{position:relative;padding:3px 0 3px 22px;font-size:14px;line-height:1.35}
+.pt+.pt{margin-top:10px}
+.pt:before{content:"";position:absolute;left:0;top:7px;width:10px;height:10px;border:2px solid var(--text);border-radius:50%;background:var(--bg)}
+.pt.b:before{background:var(--text);border-radius:2px}
+.pt small{display:block;color:var(--muted);font-size:12px}
+.who2{display:flex;justify-content:space-between;align-items:center;margin:14px 0;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:14px}
+.who2 a{color:var(--text);font-weight:500}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.badge{display:inline-block;font-size:11px;border:1px solid var(--ink);border-radius:20px;padding:2px 9px;margin-bottom:10px;font-weight:600}
+.bar{position:fixed;left:0;right:0;bottom:0;max-width:520px;margin:0 auto;background:var(--bg);border-top:1px solid var(--line);padding:14px 18px calc(env(safe-area-inset-bottom,0px) + 14px)}
+.toast{position:fixed;left:18px;right:18px;bottom:calc(env(safe-area-inset-bottom,0px) + 92px);max-width:484px;margin:0 auto;background:var(--ink);color:var(--ink-text);padding:12px 14px;border-radius:10px;font-size:14px;z-index:20}
+</style>
+</head>
+<body>
+
+<section id="login" class="hidden">
+  <h1>Таксист</h1>
+  <p>Админ берген логин мен парольді енгізіңіз</p>
+  <label class="field"><span>Логин</span><input id="lg" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
+  <label class="field"><span>Пароль</span><input id="pw" type="password" autocomplete="current-password"></label>
+  <button class="cta" id="loginBtn">Кіру</button>
+</section>
+
+<section id="app" class="hidden">
+  <header>
+    <div class="who"><b id="dName">—</b><small id="dCar">—</small></div>
+    <button class="out" id="logout">Шығу</button>
+  </header>
+  <div class="seg" id="seg">
+    <button id="bOff" data-on="0"><i></i>Офлайн</button>
+    <button id="bOn" data-on="1"><i></i>Онлайн</button>
+  </div>
+  <div class="stamp" id="stamp">Әлі жаңартылған жоқ</div>
+  <div id="list"></div>
+  <div class="bar"><button class="cta" id="refresh">Жаңарту</button></div>
+</section>
+
+<div class="toast hidden" id="toast"></div>
+
+<script>
+const SUPABASE_URL = "https://odducscxseksxobozehx.supabase.co";
+const SUPABASE_KEY = "sb_publishable_qXN_t_u1FtLTYShRaPvdVA_QLEi7uSs";
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = iso => iso ? new Date(iso).toLocaleString('ru-RU', {day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'}) : '—';
+
+async function rpc(fn, args){
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, {
+    method:'POST', headers:{'apikey':SUPABASE_KEY,'Content-Type':'application/json'}, body:JSON.stringify(args || {})
+  });
+  const d = await r.json().catch(() => null);
+  if (!r.ok) throw new Error((d && (d.message || d.hint)) || ('Қате ' + r.status));
+  return d;
+}
+let toastT;
+function toast(m){ const t=$('toast'); t.textContent=m; t.classList.remove('hidden'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.add('hidden'),3500); }
+
+let S = null;       // {token, driver}
+let online = false, orders = [];
+try { S = JSON.parse(localStorage.getItem('taxiDriver') || 'null'); } catch(e){}
+
+function sessionLost(){ S=null; try{localStorage.removeItem('taxiDriver')}catch(e){} showLogin(); }
+const guard = e => { if (/Сессия/.test(e.message)) { sessionLost(); } toast(e.message); };
+
+function showLogin(){ $('app').classList.add('hidden'); $('login').classList.remove('hidden'); $('pw').value=''; }
+function showApp(){
+  $('login').classList.add('hidden'); $('app').classList.remove('hidden');
+  const d = S.driver;
+  $('dName').textContent = d.full_name;
+  $('dCar').textContent = `${d.car_brand} · ${d.car_color} · ${d.car_plate}`;
+  online = !!d.is_online; paintSeg(); refresh();
+}
+function paintSeg(){ $('bOn').classList.toggle('on', online); $('bOff').classList.toggle('on', !online); }
+
+$('loginBtn').onclick = async () => {
+  const b = $('loginBtn'); b.disabled = true;
+  try {
+    const r = await rpc('driver_login', {p_login:$('lg').value, p_password:$('pw').value});
+    S = r; localStorage.setItem('taxiDriver', JSON.stringify(S)); showApp();
+  } catch(e){ toast(e.message); }
+  b.disabled = false;
+};
+$('pw').addEventListener('keydown', e => { if (e.key === 'Enter') $('loginBtn').click(); });
+
+async function setOnline(v){
+  $('bOn').disabled = $('bOff').disabled = true;
+  try {
+    await rpc('driver_set_online', {p_token:S.token, p_online:v});
+    online = v; S.driver.is_online = v; localStorage.setItem('taxiDriver', JSON.stringify(S));
+    paintSeg(); await refresh();
+  } catch(e){ guard(e); }
+  $('bOn').disabled = $('bOff').disabled = false;
+}
+$('bOn').onclick = () => { if (!online) setOnline(true); };
+$('bOff').onclick = () => { if (online) setOnline(false); };
+
+async function refresh(){
+  const b = $('refresh'); b.disabled = true; b.textContent = 'Жаңартылуда…';
+  try {
+    const r = await rpc('driver_get_orders', {p_token:S.token});
+    online = !!r.is_online; orders = r.orders || []; paintSeg();
+    $('stamp').textContent = 'Жаңартылды: ' + fmt(r.server_time);
+    render();
+  } catch(e){ guard(e); }
+  b.disabled = false; b.textContent = 'Жаңарту';
+}
+$('refresh').onclick = refresh;
+
+function render(){
+  const L = $('list');
+  if (!online && !orders.length){
+    L.innerHTML = '<div class="empty">Сіз офлайнсыз.<br>Тапсырыс алу үшін жоғарыдағы «Онлайн» батырмасын басыңыз.</div>'; return;
+  }
+  if (!orders.length){
+    L.innerHTML = '<div class="empty">Әзірге тапсырыс жоқ.<br>Төмендегі «Жаңарту» батырмасын басып тексеріңіз.</div>'; return;
+  }
+  L.innerHTML = orders.map(o => {
+    const mine = o.status === 'accepted';
+    const route = `https://www.google.com/maps/dir/?api=1&origin=${o.from_lat},${o.from_lng}&destination=${o.to_lat},${o.to_lng}`;
+    return `<div class="card ${mine?'active':''}">
+      ${mine?'<span class="badge">Сіздің тапсырысыңыз</span>':''}
+      <div class="top"><div class="price">${Number(o.price||0).toLocaleString('ru-RU')} ₸</div>
+        <div class="time">${fmt(o.created_at)}<br>${o.distance_km ?? '—'} км</div></div>
+      <div class="pt"><small>Қайдан</small>${esc(o.from_address || (o.from_lat+', '+o.from_lng))}</div>
+      <div class="pt b"><small>Қайда</small>${esc(o.to_address || (o.to_lat+', '+o.to_lng))}</div>
+      <div class="who2"><span>${esc(o.passenger_name || 'Жолаушы')}</span>${o.passenger_phone?`<a href="tel:${esc(o.passenger_phone)}">${esc(o.passenger_phone)}</a>`:''}</div>
+      ${mine
+        ? `<div class="row2"><a class="cta ghost sm" style="text-align:center;text-decoration:none;display:block" target="_blank" rel="noopener" href="${route}">Маршрут</a><button class="cta sm" data-done="${o.id}">Аяқтау</button></div>`
+        : `<button class="cta" data-acc="${o.id}">Қабылдау</button>`}
+    </div>`;
+  }).join('');
+  L.querySelectorAll('[data-acc]').forEach(b => b.onclick = () => act(b, 'driver_accept_order', b.dataset.acc));
+  L.querySelectorAll('[data-done]').forEach(b => b.onclick = () => act(b, 'driver_complete_order', b.dataset.done));
+}
+async function act(btn, fn, id){
+  btn.disabled = true;
+  try { await rpc(fn, {p_token:S.token, p_order_id:id}); } catch(e){ guard(e); }
+  await refresh();
+}
+
+$('logout').onclick = async () => {
+  try { if (online) await rpc('driver_set_online', {p_token:S.token, p_online:false}); } catch(e){}
+  sessionLost();
+};
+
+if (S && S.token) showApp(); else showLogin();
+</script>
+</body>
+</html>
