@@ -6,8 +6,7 @@
 <title>Такси</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
-:root{--bg:#fff;--surface:#f5f5f5;--text:#111;--muted:#7a7a7a;--line:#e6e6e6;--ink:#111;--ink-text:#fff;--tile:grayscale(1) contrast(.95) brightness(1.03)}
-@media(prefers-color-scheme:dark){:root{--bg:#141414;--surface:#1e1e1e;--text:#f2f2f2;--muted:#8d8d8d;--line:#2c2c2c;--ink:#f2f2f2;--ink-text:#111;--tile:grayscale(1) invert(1) contrast(.85) brightness(.9)}}
+:root{--bg:#fff;--surface:#f5f5f5;--text:#111;--muted:#7a7a7a;--line:#e6e6e6;--ink:#111;--ink-text:#fff;--tile:grayscale(1) contrast(1.2) url(#duo)}
 *{box-sizing:border-box;margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
 html,body{height:100%;background:var(--bg);color:var(--text);overflow:hidden}
 #map{position:fixed;inset:0;z-index:0;background:var(--surface)}
@@ -73,15 +72,67 @@ html,body{height:100%;background:var(--bg);color:var(--text);overflow:hidden}
 .driver{display:flex;align-items:center;justify-content:space-between;padding:14px 0;margin:16px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .driver b{font-weight:500;font-size:15px}.driver small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
 .plate{border:1px solid var(--text);border-radius:4px;padding:3px 9px;font-size:13px;font-weight:500;letter-spacing:.04em}
+
+/* Бургер меню: фон таңдау */
+.backdrop{position:fixed;inset:0;z-index:790;background:rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .2s}
+.backdrop.open{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;bottom:0;left:0;width:min(88vw,340px);z-index:800;background:var(--bg);color:var(--text);border-right:1px solid var(--line);padding:calc(env(safe-area-inset-top,0px) + 22px) 20px calc(env(safe-area-inset-bottom,0px) + 20px);display:flex;flex-direction:column;transform:translateX(-102%);transition:transform .25s ease;overflow-y:auto}
+.drawer.open{transform:none}
+.drawer h2{font-size:20px;font-weight:600;margin-bottom:22px}
+.drawer .sub{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
+.drawer .sub b{font-size:15px;font-weight:500}
+.drawer .sub span{font-size:13px;color:var(--muted)}
+.swatches{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.sw{aspect-ratio:1;border-radius:12px;border:1px solid rgba(128,128,128,.4);cursor:pointer;position:relative;padding:0}
+.sw.sel{outline:2px solid var(--ink);outline-offset:2px}
+.sw.sel:after{content:"";position:absolute;left:50%;top:50%;width:10px;height:5px;margin:-5px 0 0 -5px;border-left:2px solid var(--c);border-bottom:2px solid var(--c);transform:rotate(-45deg) translate(1px,-1px)}
+.drawer .grow{flex:1}
+.drawer .cta{margin-top:12px}
+.drawer .cta.ghost{margin-top:10px}
+
+.acc{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.accHead{width:100%;display:flex;align-items:center;gap:12px;padding:14px;background:transparent;color:var(--text);border:0;cursor:pointer;font-size:15px;text-align:left;transition:background .15s}
+.accHead:hover{background:var(--surface)}
+.accHead:active{transform:scale(.99)}
+.accHead b{font-weight:600}
+.adot{width:22px;height:22px;border-radius:50%;border:2px solid var(--ink);flex:none;transition:background .25s,transform .25s}
+.accHead:hover .adot{transform:scale(1.15)}
+.aname{margin-left:auto;font-size:13px;color:var(--muted)}
+.chev{width:8px;height:8px;border-right:2px solid var(--text);border-bottom:2px solid var(--text);transform:rotate(45deg) translateY(-2px);transition:transform .25s;flex:none}
+.acc.open .chev{transform:rotate(-135deg) translateY(-2px)}
+.accBody{display:grid;grid-template-rows:0fr;transition:grid-template-rows .28s ease}
+.acc.open .accBody{grid-template-rows:1fr}
+.accInner{overflow:hidden}
+.accInner .swatches{padding:4px 14px 16px}
+.sw{transition:transform .15s cubic-bezier(.3,1.6,.5,1),box-shadow .15s}
+.sw:hover{transform:scale(1.14) rotate(-3deg);box-shadow:0 6px 14px rgba(0,0,0,.28)}
+.sw:active{transform:scale(.88)}
+.sw.sel{animation:pop .4s cubic-bezier(.3,1.7,.5,1)}
+@keyframes pop{0%{transform:scale(.7)}60%{transform:scale(1.2)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.sw,.sw.sel,.accBody,.chev{transition:none;animation:none}}
 </style>
 </head>
 <body>
 <div id="map"></div>
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="duo" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR id="fr" type="table" tableValues="0 1"/><feFuncG id="fg" type="table" tableValues="0 1"/><feFuncB id="fb" type="table" tableValues="0 1"/></feComponentTransfer></filter></svg>
+
+<div class="backdrop" id="backdrop"></div>
+<aside class="drawer" id="drawer" aria-label="Баптаулар">
+  <h2>Баптаулар</h2>
+  <div class="acc" id="acc">
+    <button class="accHead" id="accHead" aria-expanded="false"><span class="adot" id="accDot"></span><b>Фон</b><span class="aname" id="swName"></span><i class="chev"></i></button>
+    <div class="accBody"><div class="accInner"><div class="swatches" id="swatches"></div></div></div>
+  </div>
+  <div class="grow"></div>
+  <button class="cta" id="saveTheme">Сақтау</button>
+  <button class="cta ghost" id="closeMenu">Жабу</button>
+</aside>
+
 <div class="pin" id="pin"><div class="head" id="pinL">А</div><div class="stick"></div><div class="dot"></div></div>
 
 <div class="topbar">
-  <button class="sq" aria-label="Мәзір"><svg viewBox="0 0 24 24"><path d="M4 8h16M4 16h16"/></svg></button>
+  <button class="sq" id="menu" aria-label="Мәзір"><svg viewBox="0 0 24 24"><path d="M4 8h16M4 16h16"/></svg></button>
   <button class="sq" id="gmaps" aria-label="Google Maps-та ашу" title="Google Maps-та ашу">↗</button>
   <button class="sq" id="loc" aria-label="Менің орным"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
 </div>
@@ -248,7 +299,7 @@ function finish(){
 
   // Алдымен түзу сызық бойынша жуық баға, сосын нақты жол бойынша жаңартылады
   showPrice(haversine(pts.A, pts.B) * 1.3);
-  routeLine = L.polyline([pts.A, pts.B], {color:'#111', weight:3, dashArray:'6 8', opacity:.8}).addTo(map);
+  routeLine = L.polyline([pts.A, pts.B], {color:inkColor(), weight:3, dashArray:'6 8', opacity:.8}).addTo(map);
   setTimeout(() => map.fitBounds([pts.A, pts.B], {paddingTopLeft:[50, 90], paddingBottomRight:[50, sheet.offsetHeight + 40]}), 50);
 
   const url = `https://router.project-osrm.org/route/v1/driving/${pts.A[1]},${pts.A[0]};${pts.B[1]},${pts.B[0]}?overview=full&geometries=geojson`;
@@ -258,7 +309,7 @@ function finish(){
     const r = d.routes && d.routes[0];
     if (!r) return;
     if (routeLine) map.removeLayer(routeLine);
-    routeLine = L.geoJSON(r.geometry, {style:{color:'#111', weight:4, opacity:.85}}).addTo(map);
+    routeLine = L.geoJSON(r.geometry, {style:{color:inkColor(), weight:4, opacity:.85}}).addTo(map);
     showPrice(r.distance / 1000);
   }).catch(() => {});
 }
@@ -304,6 +355,56 @@ function order(){
 })();
 const back = () => { clearTimeout(orderTimer); show('s-order'); placePin(); };
 $('cancel').onclick = back; $('cancel2').onclick = back;
+
+/* ---- Фон / тақырып ---- */
+const THEMES=[['Пинк','#ff3d9a'],['Маджента','#e6007e'],['Қызыл','#ff2d2d'],['Қызғылт сары','#ff7a00'],['Сары','#ffd400'],['Лайм','#b6ff00'],['Жасыл','#00c853'],['Изумруд','#00bfa5'],['Циан','#00e5ff'],['Аспан','#2196ff'],
+  ['Көк','#1e40ff'],['Индиго','#4a2cff'],['Күлгін','#a100ff'],['Фуксия','#d500f9'],['Коралл','#ff6f61'],['Шабдалы','#ffb199'],['Жалбыз','#7dffb3'],['Қою көк','#0a1a5c'],['Қара','#111111'],['Ақ','#ffffff']];
+const hexRgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const rgbHex=a=>'#'+a.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');
+const mix=(a,b,t)=>{const x=hexRgb(a),y=hexRgb(b);return rgbHex(x.map((v,i)=>v*(1-t)+y[i]*t))};
+const isDark=c=>{const [r,g,b]=hexRgb(c);return (0.299*r+0.587*g+0.114*b)/255<0.6};
+function inkColor(){return getComputedStyle(document.documentElement).getPropertyValue('--ink').trim()||'#111'}
+function applyTheme(c){
+  const dark=isDark(c);
+  const text=dark?'#ffffff':'#000000', st=document.documentElement.style;
+  st.setProperty('--bg',c);
+  st.setProperty('--surface',mix(c,text,.06));
+  st.setProperty('--text',text);
+  st.setProperty('--muted',mix(text,c,.5));
+  st.setProperty('--line',mix(c,text,.15));
+  st.setProperty('--ink',text);
+  st.setProperty('--ink-text',dark?'#000000':'#ffffff');
+  // Карта: тек «Қара» тақырыпта қара, қалған түстерде ақ (боялмайды)
+  if(c==='#111111'){
+    const f=hexRgb(c), t=hexRgb(mix(c,'#ffffff',.55));
+    ['fr','fg','fb'].forEach((id,i)=>$(id).setAttribute('tableValues',(f[i]/255)+' '+(t[i]/255)));
+    st.setProperty('--tile','grayscale(1) invert(1) contrast(1.2) url(#duo)');
+  }else{
+    st.setProperty('--tile','grayscale(1) contrast(.95) brightness(1.03)');
+  }
+  if(routeLine) routeLine.setStyle({color:text});
+}
+let theme='#ffffff', pending='#ffffff';
+try{const sv=localStorage.getItem('taxiTheme'); if(sv&&THEMES.some(x=>x[1]===sv)) theme=sv;}catch(e){}
+pending=theme;
+function drawSwatches(){
+  $('swatches').innerHTML=THEMES.map(([n,c])=>`<button class="sw ${c===pending?'sel':''}" style="background:${c};--c:${isDark(c)?'#fff':'#000'}" data-c="${c}" aria-label="${n}" title="${n}"></button>`).join('');
+  $('swName').textContent=(THEMES.find(x=>x[1]===pending)||[''])[0];$('accDot').style.background=pending;
+  document.querySelectorAll('.sw').forEach(e=>e.onclick=()=>{pending=e.dataset.c;drawSwatches()});
+}
+function openMenu(){$('acc').classList.remove('open');$('accHead').setAttribute('aria-expanded','false');pending=theme;drawSwatches();$('drawer').classList.add('open');$('backdrop').classList.add('open')}
+function closeMenu(){$('drawer').classList.remove('open');$('backdrop').classList.remove('open')}
+$('accHead').onclick=()=>{const o=$('acc').classList.toggle('open');$('accHead').setAttribute('aria-expanded',o)};
+$('menu').onclick=openMenu;
+$('closeMenu').onclick=closeMenu;
+$('backdrop').onclick=closeMenu;
+addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
+$('saveTheme').onclick=()=>{
+  theme=pending; applyTheme(theme);
+  try{localStorage.setItem('taxiTheme',theme)}catch(e){}
+  closeMenu();
+};
+applyTheme(theme);
 
 /* ---- Бастау ---- */
 placePin();
