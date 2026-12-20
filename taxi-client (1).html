@@ -110,6 +110,13 @@ html,body{height:100%;background:var(--bg);color:var(--text);overflow:hidden}
 .sw.sel{animation:pop .4s cubic-bezier(.3,1.7,.5,1)}
 @keyframes pop{0%{transform:scale(.7)}60%{transform:scale(1.2)}100%{transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){.sw,.sw.sel,.accBody,.chev{transition:none;animation:none}}
+.acc+.acc{margin-top:12px}
+.ltag{font-size:11px;font-weight:700;border:2px solid var(--ink);border-radius:6px;padding:2px 5px;flex:none;letter-spacing:.03em}
+.langs{padding:4px 14px 16px;display:grid;gap:8px}
+.lg{padding:13px 14px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--text);font-size:15px;text-align:left;cursor:pointer;transition:transform .15s,background .15s}
+.lg:hover{background:var(--surface);transform:translateX(3px)}
+.lg:active{transform:scale(.98)}
+.lg.sel{background:var(--ink);color:var(--ink-text);border-color:var(--ink)}
 </style>
 </head>
 <body>
@@ -118,58 +125,62 @@ html,body{height:100%;background:var(--bg);color:var(--text);overflow:hidden}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="duo" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR id="fr" type="table" tableValues="0 1"/><feFuncG id="fg" type="table" tableValues="0 1"/><feFuncB id="fb" type="table" tableValues="0 1"/></feComponentTransfer></filter></svg>
 
 <div class="backdrop" id="backdrop"></div>
-<aside class="drawer" id="drawer" aria-label="Баптаулар">
-  <h2>Баптаулар</h2>
+<aside class="drawer" id="drawer" data-i18n-aria="settings">
+  <h2 data-i18n="settings"></h2>
   <div class="acc" id="acc">
-    <button class="accHead" id="accHead" aria-expanded="false"><span class="adot" id="accDot"></span><b>Фон</b><span class="aname" id="swName"></span><i class="chev"></i></button>
+    <button class="accHead" id="accHead" aria-expanded="false"><span class="adot" id="accDot"></span><b data-i18n="bg"></b><span class="aname" id="swName"></span><i class="chev"></i></button>
     <div class="accBody"><div class="accInner"><div class="swatches" id="swatches"></div></div></div>
   </div>
+  <div class="acc" id="accLang">
+    <button class="accHead" id="accLangHead" aria-expanded="false"><span class="ltag" id="langTag">ҚАЗ</span><b data-i18n="language"></b><span class="aname" id="langName"></span><i class="chev"></i></button>
+    <div class="accBody"><div class="accInner"><div class="langs" id="langs"></div></div></div>
+  </div>
   <div class="grow"></div>
-  <button class="cta" id="saveTheme">Сақтау</button>
-  <button class="cta ghost" id="closeMenu">Жабу</button>
+  <button class="cta" id="saveTheme" data-i18n="save"></button>
+  <button class="cta ghost" id="closeMenu" data-i18n="close"></button>
 </aside>
 
 <div class="pin" id="pin"><div class="head" id="pinL">А</div><div class="stick"></div><div class="dot"></div></div>
 
 <div class="topbar">
-  <button class="sq" id="menu" aria-label="Мәзір"><svg viewBox="0 0 24 24"><path d="M4 8h16M4 16h16"/></svg></button>
-  <button class="sq" id="gmaps" aria-label="Google Maps-та ашу" title="Google Maps-та ашу">↗</button>
-  <button class="sq" id="loc" aria-label="Менің орным"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
+  <button class="sq" id="menu" data-i18n-aria="menu"><svg viewBox="0 0 24 24"><path d="M4 8h16M4 16h16"/></svg></button>
+  <button class="sq" id="gmaps" data-i18n-aria="gmaps" data-i18n-title="gmaps">↗</button>
+  <button class="sq" id="loc" data-i18n-aria="myLoc"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
 </div>
 
 <div class="sheet" id="sheet">
   <div id="s-order">
-    <div class="label" id="hint">Картаны жылжытып, метканы керекті жерге қойыңыз</div>
+    <div class="label" id="hint"></div>
     <div class="route">
-      <div class="row a active" id="rowA"><span class="tag">А</span><input id="from" placeholder="Қайдан алу керек" readonly></div>
-      <div class="row b" id="rowB"><span class="tag">Б</span><input id="to" placeholder="Қайда бару керек" readonly></div>
+      <div class="row a active" id="rowA"><span class="tag">А</span><input id="from" data-i18n-ph="fromPh" readonly></div>
+      <div class="row b" id="rowB"><span class="tag">Б</span><input id="to" data-i18n-ph="toPh" readonly></div>
     </div>
 
-    <div id="pickBox"><button class="cta" id="confirm">А нүктесін белгілеу</button></div>
+    <div id="pickBox"><button class="cta" id="confirm"></button></div>
 
     <div id="orderBox" class="hidden">
       <div class="priceRow">
         <div class="p" id="price">—</div>
         <div class="d"><b id="dist">—</b><br>100 ₸ / км</div>
       </div>
-      <div class="meta">Төлем: <b>Қолма-қол</b> · <span id="eta0">—</span></div>
-      <div class="slide" id="slide"><div class="fill" id="fill"></div><div class="txt" id="txt">Шақыру үшін оңға сырғытыңыз</div><div class="thumb" id="thumb"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div></div>
+      <div class="meta"><span data-i18n="pay"></span> <b data-i18n="cash"></b> · <span id="eta0">—</span></div>
+      <div class="slide" id="slide"><div class="fill" id="fill"></div><div class="txt" id="txt"></div><div class="thumb" id="thumb"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div></div>
     </div>
   </div>
 
   <div id="s-search" class="state hidden">
-    <h2>Жүргізуші іздеу</h2><p>Жақын маңдағы көліктер тексерілуде</p>
+    <h2 data-i18n="searching"></h2><p data-i18n="searchingSub"></p>
     <div class="bar"></div>
-    <button class="cta ghost" id="cancel">Бас тарту</button>
+    <button class="cta ghost" id="cancel" data-i18n="cancel"></button>
   </div>
 
   <div id="s-found" class="state hidden">
-    <h2>Жүргізуші жолда</h2><p>Келуіне шамамен 4 минут</p>
+    <h2 data-i18n="found"></h2><p data-i18n="foundSub"></p>
     <div class="driver">
-      <div><b>Ержан</b><small>Toyota Camry · ақ</small></div>
+      <div><b>Ержан</b><small data-i18n="car"></small></div>
       <div class="plate">777 AAA 02</div>
     </div>
-    <button class="cta ghost" id="cancel2">Тапсырысты болдырмау</button>
+    <button class="cta ghost" id="cancel2" data-i18n="cancelOrder"></button>
   </div>
 </div>
 
@@ -215,7 +226,7 @@ const coordText = ll => ll.lat.toFixed(5) + ', ' + ll.lng.toFixed(5);
 function lookupAddress(ll, target){
   const my = ++geoToken;
   target.value = coordText(ll);
-  fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&accept-language=kk,ru&lat=${ll.lat}&lon=${ll.lng}`)
+  fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&accept-language=${lang === 'ru' ? 'ru,kk' : lang === 'en' ? 'en' : 'kk,ru'}&lat=${ll.lat}&lon=${ll.lng}`)
     .then(r => r.json())
     .then(d => {
       if (my !== geoToken || !d) return;
@@ -233,8 +244,8 @@ function setMode(m){
   $('rowA').classList.toggle('active', m === 'A');
   $('rowB').classList.toggle('active', m === 'B');
   $('pinL').textContent = m === 'A' ? 'А' : 'Б';
-  $('hint').textContent = m === 'A' ? 'Қайдан алу керек — метканы қойыңыз' : 'Қайда бару керек — метканы қойыңыз';
-  $('confirm').textContent = m === 'A' ? 'А нүктесін белгілеу' : 'Б нүктесін белгілеу';
+  hintKey = m === 'A' ? 'hintA' : 'hintB';
+  refreshTexts();
   $('pickBox').classList.remove('hidden');
   $('orderBox').classList.add('hidden');
   pin.classList.remove('hidden');
@@ -283,16 +294,16 @@ const priceOf = d => Math.round(d * RATE / 10) * 10;
 function showPrice(d){
   distKm = d;
   const p = priceOf(d);
-  $('price').textContent = p.toLocaleString('ru-RU') + ' ₸';
-  $('dist').textContent = d.toFixed(1) + ' км';
-  $('eta0').textContent = '~' + Math.max(3, Math.round(d * 2.5)) + ' мин';
-  $('txt').textContent = 'Сырғытыңыз · ' + p.toLocaleString('ru-RU') + ' ₸';
+  $('price').textContent = p.toLocaleString(lang === 'en' ? 'en-US' : 'ru-RU') + ' ₸';
+  $('dist').textContent = d.toFixed(1) + ' ' + t('km');
+  $('eta0').textContent = '~' + Math.max(3, Math.round(d * 2.5)) + ' ' + t('min');
+  $('txt').textContent = t('swipePrice') + ' · ' + p.toLocaleString('ru-RU') + ' ₸';
 }
 
 function finish(){
   pin.classList.add('hidden');
   $('rowA').classList.remove('active'); $('rowB').classList.remove('active');
-  $('hint').textContent = 'Маршрут дайын. Нүктені өзгерту үшін жолды басыңыз';
+  hintKey = 'hintReady'; refreshTexts();
   $('pickBox').classList.add('hidden');
   $('orderBox').classList.remove('hidden');
   if (routeLine){ map.removeLayer(routeLine); routeLine = null; }
@@ -316,10 +327,10 @@ function finish(){
 
 /* ---- Менің орным ---- */
 $('loc').onclick = () => {
-  if (!navigator.geolocation){ alert('Бұл браузер GPS-ті қолдамайды.'); return; }
+  if (!navigator.geolocation){ alert(t('noGps')); return; }
   navigator.geolocation.getCurrentPosition(p => {
     map.setView([p.coords.latitude, p.coords.longitude], 16);
-  }, () => alert('Орналасқан жерді анықтау мүмкін болмады. GPS рұқсатын қосыңыз.'),
+  }, () => alert(t('geoFail')),
   {enableHighAccuracy:true, timeout:12000, maximumAge:10000});
 };
 $('gmaps').onclick = () => {
@@ -357,8 +368,8 @@ const back = () => { clearTimeout(orderTimer); show('s-order'); placePin(); };
 $('cancel').onclick = back; $('cancel2').onclick = back;
 
 /* ---- Фон / тақырып ---- */
-const THEMES=[['Пинк','#ff3d9a'],['Маджента','#e6007e'],['Қызыл','#ff2d2d'],['Қызғылт сары','#ff7a00'],['Сары','#ffd400'],['Лайм','#b6ff00'],['Жасыл','#00c853'],['Изумруд','#00bfa5'],['Циан','#00e5ff'],['Аспан','#2196ff'],
-  ['Көк','#1e40ff'],['Индиго','#4a2cff'],['Күлгін','#a100ff'],['Фуксия','#d500f9'],['Коралл','#ff6f61'],['Шабдалы','#ffb199'],['Жалбыз','#7dffb3'],['Қою көк','#0a1a5c'],['Қара','#111111'],['Ақ','#ffffff']];
+const THEMES=[['Пинк','#ff3d9a','Пинк','Pink'],['Маджента','#e6007e','Маджента','Magenta'],['Қызыл','#ff2d2d','Красный','Red'],['Қызғылт сары','#ff7a00','Оранжевый','Orange'],['Сары','#ffd400','Жёлтый','Yellow'],['Лайм','#b6ff00','Лайм','Lime'],['Жасыл','#00c853','Зелёный','Green'],['Изумруд','#00bfa5','Изумруд','Emerald'],['Циан','#00e5ff','Циан','Cyan'],['Аспан','#2196ff','Небесный','Sky blue'],
+  ['Көк','#1e40ff','Синий','Blue'],['Индиго','#4a2cff','Индиго','Indigo'],['Күлгін','#a100ff','Фиолетовый','Purple'],['Фуксия','#d500f9','Фуксия','Fuchsia'],['Коралл','#ff6f61','Коралл','Coral'],['Шабдалы','#ffb199','Персик','Peach'],['Жалбыз','#7dffb3','Мята','Mint'],['Қою көк','#0a1a5c','Тёмно-синий','Navy'],['Қара','#111111','Чёрный','Black'],['Ақ','#ffffff','Белый','White']];
 const hexRgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const rgbHex=a=>'#'+a.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');
 const mix=(a,b,t)=>{const x=hexRgb(a),y=hexRgb(b);return rgbHex(x.map((v,i)=>v*(1-t)+y[i]*t))};
@@ -388,13 +399,15 @@ let theme='#ffffff', pending='#ffffff';
 try{const sv=localStorage.getItem('taxiTheme'); if(sv&&THEMES.some(x=>x[1]===sv)) theme=sv;}catch(e){}
 pending=theme;
 function drawSwatches(){
-  $('swatches').innerHTML=THEMES.map(([n,c])=>`<button class="sw ${c===pending?'sel':''}" style="background:${c};--c:${isDark(c)?'#fff':'#000'}" data-c="${c}" aria-label="${n}" title="${n}"></button>`).join('');
-  $('swName').textContent=(THEMES.find(x=>x[1]===pending)||[''])[0];$('accDot').style.background=pending;
+  $('swatches').innerHTML=THEMES.map(x=>{const c=x[1],n=tn(x);return `<button class="sw ${c===pending?'sel':''}" style="background:${c};--c:${isDark(c)?'#fff':'#000'}" data-c="${c}" aria-label="${n}" title="${n}"></button>`}).join('');
+  $('swName').textContent=tn(THEMES.find(x=>x[1]===pending)||THEMES[0]);
+  $('accDot').style.background=pending;
   document.querySelectorAll('.sw').forEach(e=>e.onclick=()=>{pending=e.dataset.c;drawSwatches()});
 }
-function openMenu(){$('acc').classList.remove('open');$('accHead').setAttribute('aria-expanded','false');pending=theme;drawSwatches();$('drawer').classList.add('open');$('backdrop').classList.add('open')}
+function closeAccs(){document.querySelectorAll('.acc').forEach(x=>{x.classList.remove('open');x.querySelector('.accHead').setAttribute('aria-expanded','false')})}
+function openMenu(){closeAccs();pending=theme;drawSwatches();$('drawer').classList.add('open');$('backdrop').classList.add('open')}
 function closeMenu(){$('drawer').classList.remove('open');$('backdrop').classList.remove('open')}
-$('accHead').onclick=()=>{const o=$('acc').classList.toggle('open');$('accHead').setAttribute('aria-expanded',o)};
+document.querySelectorAll('.accHead').forEach(h=>h.onclick=()=>{const a=h.parentElement,o=!a.classList.contains('open');closeAccs();if(o){a.classList.add('open');h.setAttribute('aria-expanded','true')}});
 $('menu').onclick=openMenu;
 $('closeMenu').onclick=closeMenu;
 $('backdrop').onclick=closeMenu;
@@ -406,9 +419,59 @@ $('saveTheme').onclick=()=>{
 };
 applyTheme(theme);
 
+/* ---- Тіл: қазақша / русский ---- */
+const I18N={
+ kk:{hintA:'Қайдан алу керек — метканы қойыңыз',hintB:'Қайда бару керек — метканы қойыңыз',hintReady:'Маршрут дайын. Нүктені өзгерту үшін жолды басыңыз',
+  confirmA:'А нүктесін белгілеу',confirmB:'Б нүктесін белгілеу',fromPh:'Қайдан алу керек',toPh:'Қайда бару керек',
+  pay:'Төлем:',cash:'Қолма-қол',swipe:'Шақыру үшін оңға сырғытыңыз',swipePrice:'Сырғытыңыз',km:'км',min:'мин',
+  searching:'Жүргізуші іздеу',searchingSub:'Жақын маңдағы көліктер тексерілуде',cancel:'Бас тарту',
+  found:'Жүргізуші жолда',foundSub:'Келуіне шамамен 4 минут',car:'Toyota Camry · ақ',cancelOrder:'Тапсырысты болдырмау',
+  settings:'Баптаулар',bg:'Фон',language:'Тіл',save:'Сақтау',close:'Жабу',tag:'ҚАЗ',
+  menu:'Мәзір',gmaps:'Google Maps-та ашу',myLoc:'Менің орным',noGps:'Бұл браузер GPS-ті қолдамайды.',geoFail:'Орналасқан жерді анықтау мүмкін болмады. GPS рұқсатын қосыңыз.'},
+ ru:{hintA:'Откуда забрать — поставьте метку',hintB:'Куда ехать — поставьте метку',hintReady:'Маршрут готов. Нажмите на строку, чтобы изменить точку',
+  confirmA:'Отметить точку А',confirmB:'Отметить точку Б',fromPh:'Откуда забрать',toPh:'Куда ехать',
+  pay:'Оплата:',cash:'Наличными',swipe:'Проведите вправо, чтобы вызвать',swipePrice:'Свайпните',km:'км',min:'мин',
+  searching:'Поиск водителя',searchingSub:'Проверяем ближайшие машины',cancel:'Отмена',
+  found:'Водитель в пути',foundSub:'Приедет примерно через 4 минуты',car:'Toyota Camry · белая',cancelOrder:'Отменить заказ',
+  settings:'Настройки',bg:'Фон',language:'Язык',save:'Сохранить',close:'Закрыть',tag:'РУС',
+  menu:'Меню',gmaps:'Открыть в Google Maps',myLoc:'Моё местоположение',noGps:'Этот браузер не поддерживает GPS.',geoFail:'Не удалось определить местоположение. Включите доступ к GPS.'},
+ en:{hintA:'Pickup point — place the pin',hintB:'Destination — place the pin',hintReady:'Route is ready. Tap a row to change a point',
+  confirmA:'Set point A',confirmB:'Set point B',fromPh:'Pickup location',toPh:'Destination',
+  pay:'Payment:',cash:'Cash',swipe:'Swipe right to order',swipePrice:'Swipe',km:'km',min:'min',
+  searching:'Finding a driver',searchingSub:'Checking nearby cars',cancel:'Cancel',
+  found:'Driver is on the way',foundSub:'Arrives in about 4 minutes',car:'Toyota Camry · white',cancelOrder:'Cancel order',
+  settings:'Settings',bg:'Background',language:'Language',save:'Save',close:'Close',tag:'ENG',
+  menu:'Menu',gmaps:'Open in Google Maps',myLoc:'My location',noGps:'This browser does not support GPS.',geoFail:'Could not get your location. Please allow GPS access.'}
+};
+let lang='kk', hintKey='hintA';
+try{const l=localStorage.getItem('taxiLang'); if(l==='kk'||l==='ru'||l==='en') lang=l;}catch(e){}
+const t=k=>(I18N[lang]&&I18N[lang][k])||I18N.kk[k]||k;
+const tn=x=>lang==='ru'?x[2]:lang==='en'?x[3]:x[0];
+const LNAMES={kk:'Қазақша',ru:'Русский',en:'English'};
+function refreshTexts(){
+  $('hint').textContent=t(hintKey);
+  $('confirm').textContent=t(mode==='A'?'confirmA':'confirmB');
+  if(!$('orderBox').classList.contains('hidden')&&distKm>0) showPrice(distKm); else $('txt').textContent=t('swipe');
+}
+function drawLangs(){
+  $('langs').innerHTML=Object.entries(LNAMES).map(([c,n])=>`<button class="lg ${c===lang?'sel':''}" data-l="${c}">${n}</button>`).join('');
+  document.querySelectorAll('.lg').forEach(e=>e.onclick=()=>{lang=e.dataset.l;try{localStorage.setItem('taxiLang',lang)}catch(x){}applyLang()});
+}
+function applyLang(){
+  document.documentElement.lang=lang;
+  document.querySelectorAll('[data-i18n]').forEach(e=>e.textContent=t(e.dataset.i18n));
+  document.querySelectorAll('[data-i18n-ph]').forEach(e=>e.placeholder=t(e.dataset.i18nPh));
+  document.querySelectorAll('[data-i18n-aria]').forEach(e=>e.setAttribute('aria-label',t(e.dataset.i18nAria)));
+  document.querySelectorAll('[data-i18n-title]').forEach(e=>e.title=t(e.dataset.i18nTitle));
+  $('langTag').textContent=t('tag');
+  $('langName').textContent=LNAMES[lang];
+  drawLangs(); drawSwatches(); refreshTexts();
+}
+
 /* ---- Бастау ---- */
 placePin();
 setMode('A');
+applyLang();
 if (navigator.geolocation){
   navigator.geolocation.getCurrentPosition(
     p => map.setView([p.coords.latitude, p.coords.longitude], 16),
