@@ -237,7 +237,7 @@ function renderList(){
 
 /* ---- Толық экран ---- */
 const STAGE = {
-  accepted:       {i:0, t:'Жолаушыға бару',        s:'А нүктесіне 5 минут ішінде жетіңіз'},
+  accepted:       {i:0, t:'Жолаушыға бару',        s:'А нүктесіне уақытында жетіңіз'},
   arrived_pickup: {i:1, t:'Жолаушыны күтіңіз',     s:'Жолаушыға «такси келді» деп көрінді'},
   in_trip:        {i:2, t:'Сапар жүріп жатыр',     s:'Бағыт: Б нүктесі'},
   arrived_dest:   {i:3, t:'Межелі жерге жеттіңіз', s:'Төлемді қолма-қол алыңыз'}
@@ -294,7 +294,7 @@ function drawMap(){
     }).catch(() => {});
 }
 
-/* таймер: қабылдағаннан кейін 5 минут, келген соң — күту уақыты */
+/* таймер: қабылдағаннан кейін 10 минут, келген соң — күту уақыты */
 function tick(){
   if (!active) return;
   const now = Date.now() + offset, box = $('timerBox'), t = $('timer');
@@ -365,5 +365,6 @@ $('logout').onclick = async () => {
 
 if (S && S.token) showApp(); else showLogin();
 </script>
+<script src="taxi-extra.js" data-role="driver"></script>
 </body>
 </html>
