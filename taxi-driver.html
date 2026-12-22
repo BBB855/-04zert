@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Таксист</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{--bg:#fff;--surface:#f5f5f5;--text:#000;--muted:#7a7a7a;--line:#e6e6e6;--ink:#000;--ink-text:#fff;--ok:#12a150;--bad:#d92d20}
+@media(prefers-color-scheme:dark){:root{--bg:#141414;--surface:#1e1e1e;--text:#fff;--muted:#8d8d8d;--line:#2c2c2c;--ink:#fff;--ink-text:#000;--ok:#3ddc84;--bad:#ff6b5e}}
+*{box-sizing:border-box;margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+html,body{height:100%;background:var(--bg);color:var(--text)}
+body{max-width:520px;margin:0 auto;display:flex;flex-direction:column;min-height:100%}
+.hidden{display:none!important}
+button{cursor:pointer;font-size:15px;color:inherit}
+.cta{width:100%;border:1px solid var(--ink);background:var(--ink);color:var(--ink-text);font-weight:500;padding:15px;border-radius:10px;display:block;text-align:center;text-decoration:none}
+.cta:disabled{opacity:.35;cursor:not-allowed}
+.cta.ghost{background:transparent;color:var(--text);border-color:var(--line)}
+.cta.sm{padding:11px;font-size:14px}
+/* login */
+#login{padding:calc(env(safe-area-inset-top,0px) + 56px) 24px 24px;display:flex;flex-direction:column;gap:14px;flex:1;justify-content:center}
+#login h1{font-size:26px;font-weight:600;margin-bottom:6px}
+#login p{font-size:14px;color:var(--muted);margin-bottom:10px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field span{font-size:12px;color:var(--muted)}
+.field input{border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:10px;padding:14px;font-size:16px;outline:0}
+.field input:focus{border-color:var(--ink)}
+/* app */
+#app{display:flex;flex-direction:column;flex:1;min-height:0}
+header{padding:calc(env(safe-area-inset-top,0px) + 16px) 18px 14px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line)}
+header .who{flex:1;min-width:0}
+header b{display:block;font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header small{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.out{border:1px solid var(--line);background:transparent;border-radius:10px;padding:9px 12px;font-size:13px}
+.seg{display:grid;grid-template-columns:1fr 1fr;margin:14px 18px 6px;border:1px solid var(--ink);border-radius:12px;overflow:hidden}
+.seg button{border:0;background:var(--bg);padding:14px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:8px;transition:background .15s}
+.seg button.on{background:var(--ink);color:var(--ink-text)}
+.seg i{width:9px;height:9px;border-radius:50%;background:var(--muted)}
+.seg button.on[data-on="1"] i{background:var(--ok)}
+.stamp{font-size:12px;color:var(--muted);padding:6px 18px 10px}
+#list{flex:1;overflow-y:auto;padding:0 18px 150px;display:flex;flex-direction:column;gap:12px}
+.empty{padding:36px 8px;text-align:center;color:var(--muted);font-size:14px;line-height:1.5}
+.card{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--bg)}
+.card .top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:12px}
+.card .price{font-size:22px;font-weight:600;letter-spacing:-.01em}
+.card .time{font-size:12px;color:var(--muted);text-align:right}
+.pt{position:relative;padding:3px 0 3px 22px;font-size:14px;line-height:1.35}
+.pt+.pt{margin-top:10px}
+.pt:before{content:"";position:absolute;left:0;top:7px;width:10px;height:10px;border:2px solid var(--text);border-radius:50%;background:var(--bg)}
+.pt.b:before{background:var(--text);border-radius:2px}
+.pt small{display:block;color:var(--muted);font-size:12px}
+.who2{display:flex;justify-content:space-between;align-items:center;margin:14px 0;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:14px}
+.who2 a{color:var(--text);font-weight:500}
+.bar{position:fixed;left:0;right:0;bottom:0;max-width:520px;margin:0 auto;background:var(--bg);border-top:1px solid var(--line);padding:14px 18px calc(env(safe-area-inset-bottom,0px) + 14px)}
+.toast{position:fixed;left:18px;right:18px;top:calc(env(safe-area-inset-top,0px) + 14px);max-width:484px;margin:0 auto;background:var(--ink);color:var(--ink-text);padding:12px 14px;border-radius:10px;font-size:14px;z-index:2000}
+
+/* ====== Толық экранды ағымдағы тапсырыс ====== */
+.act{position:fixed;inset:0;z-index:1000;background:var(--bg);display:flex;flex-direction:column;max-width:520px;margin:0 auto}
+.actTop{padding:calc(env(safe-area-inset-top,0px) + 14px) 18px 12px;border-bottom:1px solid var(--line)}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}
+.steps i{height:4px;border-radius:2px;background:var(--line)}
+.steps i.on{background:var(--ink)}
+.actTop h2{font-size:20px;font-weight:600}
+.actTop p{font-size:13px;color:var(--muted);margin-top:3px}
+#actMap{flex:1;min-height:150px;background:var(--surface)}
+#actMap .leaflet-tile-pane{filter:grayscale(1) contrast(.95) brightness(1.03)}
+@media(prefers-color-scheme:dark){#actMap .leaflet-tile-pane{filter:grayscale(1) invert(1) contrast(.85) brightness(.9)}}
+.leaflet-control-attribution{font-size:9px!important;opacity:.6}
+.actPanel{border-top:1px solid var(--line);padding:16px 18px calc(env(safe-area-inset-bottom,0px) + 18px);background:var(--bg)}
+.timer{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.timer small{font-size:13px;color:var(--muted)}
+.timer b{font-size:34px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.timer b.late{color:var(--bad)}
+.actPanel .who2{margin:12px 0}
+.navrow{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:12px}
+.mk{display:flex;flex-direction:column;align-items:center}
+.mk .h{width:32px;height:32px;border-radius:50%;background:var(--ink);color:var(--ink-text);display:grid;place-items:center;font-size:14px;font-weight:600;border:3px solid var(--bg);box-shadow:0 0 0 1px var(--ink),0 4px 10px rgba(0,0,0,.25)}
+.mk.b .h{border-radius:9px}
+.mk .s{width:2px;height:11px;background:var(--ink)}
+/* slide */
+.slide{position:relative;height:56px;border:1px solid var(--ink);border-radius:28px;background:var(--bg);overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
+.slide .fill{position:absolute;inset:0 auto 0 0;width:0;background:var(--ink)}
+.slide .txt{position:absolute;inset:0;display:grid;place-items:center;font-size:15px;font-weight:500;padding-left:50px}
+.slide .thumb{position:absolute;left:4px;top:4px;width:46px;height:46px;border-radius:50%;background:var(--ink);color:var(--ink-text);display:grid;place-items:center;cursor:grab}
+.slide .thumb svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;animation:nudge 1.6s ease-in-out infinite}
+@keyframes nudge{0%,100%{transform:translateX(-2px)}50%{transform:translateX(4px)}}
+@media(prefers-reduced-motion:reduce){.slide .thumb svg{animation:none}}
+.slide.busy{opacity:.4;pointer-events:none}
+</style>
+</head>
+<body>
+
+<section id="login" class="hidden">
+  <h1>Таксист</h1>
+  <p>Админ берген логин мен парольді енгізіңіз</p>
+  <label class="field"><span>Логин</span><input id="lg" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
+  <label class="field"><span>Пароль</span><input id="pw" type="password" autocomplete="current-password"></label>
+  <button class="cta" id="loginBtn">Кіру</button>
+</section>
+
+<section id="app" class="hidden">
+  <header>
+    <div class="who"><b id="dName">—</b><small id="dCar">—</small></div>
+    <button class="out" id="logout">Шығу</button>
+  </header>
+  <div class="seg" id="seg">
+    <button id="bOff" data-on="0"><i></i>Офлайн</button>
+    <button id="bOn" data-on="1"><i></i>Онлайн</button>
+  </div>
+  <div class="stamp" id="stamp">Әлі жаңартылған жоқ</div>
+  <div id="list"></div>
+  <div class="bar"><button class="cta" id="refresh">Жаңарту</button></div>
+</section>
+
+<!-- Толық экран: қабылданған тапсырыс -->
+<section class="act hidden" id="act">
+  <div class="actTop">
+    <div class="steps" id="steps"><i></i><i></i><i></i><i></i></div>
+    <h2 id="actTitle">—</h2><p id="actSub">—</p>
+  </div>
+  <div id="actMap"></div>
+  <div class="actPanel">
+    <div class="timer" id="timerBox"><small id="timerLbl">А нүктесіне жету уақыты</small><b id="timer">05:00</b></div>
+    <div class="pt" id="ptA"><small>Қайдан (А)</small><span id="ptAt">—</span></div>
+    <div class="pt b" id="ptB"><small>Қайда (Б)</small><span id="ptBt">—</span></div>
+    <div class="who2"><span id="pName">—</span><a id="pTel" href="#">—</a></div>
+    <div class="navrow"><a class="cta ghost sm" id="navBtn" target="_blank" rel="noopener" href="#">Навигация</a></div>
+    <div id="actBtn"></div>
+  </div>
+</section>
+
+<div class="toast hidden" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+const SUPABASE_URL = "https://odducscxseksxobozehx.supabase.co";
+const SUPABASE_KEY = "sb_publishable_qXN_t_u1FtLTYShRaPvdVA_QLEi7uSs";
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = iso => iso ? new Date(iso).toLocaleString('ru-RU', {day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'}) : '—';
+const mmss = sec => { sec = Math.abs(Math.floor(sec)); return String(Math.floor(sec/60)).padStart(2,'0') + ':' + String(sec%60).padStart(2,'0'); };
+
+async function rpc(fn, args){
+  const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 15000);
+  let r;
+  try {
+    r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, {method:'POST', signal:ctl.signal,
+      headers:{'apikey':SUPABASE_KEY,'Content-Type':'application/json'}, body:JSON.stringify(args || {})});
+  } catch(e){ throw new Error(e.name === 'AbortError' ? 'Сервер жауап бермеді (15 сек)' : 'Желі қатесі: ' + e.message); }
+  finally { clearTimeout(to); }
+  const d = await r.json().catch(() => null);
+  if (!r.ok) throw new Error((d && (d.message || d.hint)) || ('Қате ' + r.status));
+  return d;
+}
+let toastT;
+function toast(m){ const t=$('toast'); t.textContent=m; t.classList.remove('hidden'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.add('hidden'),4000); }
+
+let S = null, online = false, orders = [], active = null, offset = 0, lastActiveId = null, endedByMe = false, pollT;
+try { S = JSON.parse(localStorage.getItem('taxiDriver') || 'null'); } catch(e){}
+
+function sessionLost(){ S=null; stopPoll(); try{localStorage.removeItem('taxiDriver')}catch(e){} showLogin(); }
+const guard = e => { if (/Сессия/.test(e.message)) sessionLost(); toast(e.message); };
+
+function showLogin(){ $('app').classList.add('hidden'); $('act').classList.add('hidden'); $('login').classList.remove('hidden'); $('pw').value=''; }
+function showApp(){
+  $('login').classList.add('hidden'); $('app').classList.remove('hidden');
+  const d = S.driver;
+  $('dName').textContent = d.full_name;
+  $('dCar').textContent = `${d.car_brand} · ${d.car_color} · ${d.car_plate}`;
+  online = !!d.is_online; paintSeg(); refresh();
+}
+function paintSeg(){ $('bOn').classList.toggle('on', online); $('bOff').classList.toggle('on', !online); }
+
+$('loginBtn').onclick = async () => {
+  const b = $('loginBtn'); b.disabled = true;
+  try { S = await rpc('driver_login', {p_login:$('lg').value, p_password:$('pw').value});
+        localStorage.setItem('taxiDriver', JSON.stringify(S)); showApp(); }
+  catch(e){ toast(e.message); }
+  b.disabled = false;
+};
+$('pw').addEventListener('keydown', e => { if (e.key === 'Enter') $('loginBtn').click(); });
+
+async function setOnline(v){
+  $('bOn').disabled = $('bOff').disabled = true;
+  try {
+    await rpc('driver_set_online', {p_token:S.token, p_online:v});
+    online = v; S.driver.is_online = v; localStorage.setItem('taxiDriver', JSON.stringify(S));
+    paintSeg(); await refresh();
+  } catch(e){ guard(e); }
+  $('bOn').disabled = $('bOff').disabled = false;
+}
+$('bOn').onclick = () => { if (!online) setOnline(true); };
+$('bOff').onclick = () => { if (online) setOnline(false); };
+
+/* ---- Жаңарту (базадан тексеру) ---- */
+async function refresh(silent){
+  const b = $('refresh');
+  if (!silent){ b.disabled = true; b.textContent = 'Жаңартылуда…'; }
+  try {
+    const r = await rpc('driver_get_orders', {p_token:S.token});
+    online = !!r.is_online; orders = r.orders || []; active = r.active || null;
+    offset = new Date(r.server_time).getTime() - Date.now();
+    paintSeg();
+    $('stamp').textContent = 'Жаңартылды: ' + fmt(r.server_time);
+    if (lastActiveId && !active && !endedByMe) toast('Жолаушы тапсырысты болдырмады');
+    if (!active) endedByMe = false;
+    lastActiveId = active ? active.id : null;
+    renderList(); renderActive();
+  } catch(e){ if (!silent) guard(e); else if (/Сессия/.test(e.message)) guard(e); }
+  if (!silent){ b.disabled = false; b.textContent = 'Жаңарту'; }
+}
+$('refresh').onclick = () => refresh();
+
+/* ---- Жаңа тапсырыстар тізімі ---- */
+function renderList(){
+  const L = $('list');
+  if (!online){
+    L.innerHTML = '<div class="empty">Сіз офлайнсыз.<br>Тапсырыс алу үшін жоғарыдағы «Онлайн» батырмасын басыңыз.</div>'; return;
+  }
+  if (!orders.length){
+    L.innerHTML = '<div class="empty">Әзірге тапсырыс жоқ.<br>Төмендегі «Жаңарту» батырмасын басып тексеріңіз.</div>'; return;
+  }
+  L.innerHTML = orders.map(o => `<div class="card">
+      <div class="top"><div class="price">${Number(o.price||0).toLocaleString('ru-RU')} ₸</div>
+        <div class="time">${fmt(o.created_at)}<br>${o.distance_km ?? '—'} км</div></div>
+      <div class="pt"><small>Қайдан</small>${esc(o.from_address || (o.from_lat+', '+o.from_lng))}</div>
+      <div class="pt b"><small>Қайда</small>${esc(o.to_address || (o.to_lat+', '+o.to_lng))}</div>
+      <div class="who2"><span>${esc(o.passenger_name || 'Жолаушы')}</span></div>
+      <button class="cta" data-acc="${o.id}">Қабылдау</button>
+    </div>`).join('');
+  L.querySelectorAll('[data-acc]').forEach(b => b.onclick = async () => {
+    b.disabled = true;
+    try { await rpc('driver_accept_order', {p_token:S.token, p_order_id:b.dataset.acc}); } catch(e){ guard(e); }
+    await refresh();
+  });
+}
+
+/* ---- Толық экран ---- */
+const STAGE = {
+  accepted:       {i:0, t:'Жолаушыға бару',        s:'А нүктесіне уақытында жетіңіз'},
+  arrived_pickup: {i:1, t:'Жолаушыны күтіңіз',     s:'Жолаушыға «такси келді» деп көрінді'},
+  in_trip:        {i:2, t:'Сапар жүріп жатыр',     s:'Бағыт: Б нүктесі'},
+  arrived_dest:   {i:3, t:'Межелі жерге жеттіңіз', s:'Төлемді қолма-қол алыңыз'}
+};
+let map, mA, mB, routeLayer, routedFor = null;
+const pinIcon = (l, sq) => L.divIcon({html:`<div class="mk ${sq?'b':''}"><div class="h">${l}</div><div class="s"></div></div>`, iconSize:[32,43], iconAnchor:[16,43], className:''});
+
+function initMap(){
+  if (map) return;
+  map = L.map('actMap', {zoomControl:false}).setView([43.238, 76.945], 14);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19, subdomains:'abc', attribution:'© OpenStreetMap', crossOrigin:true}).addTo(map);
+}
+function renderActive(){
+  const A = $('act');
+  if (!active){ A.classList.add('hidden'); stopPoll(); routedFor = null; return; }
+  const st = STAGE[active.status]; if (!st){ A.classList.add('hidden'); return; }
+  A.classList.remove('hidden');
+  initMap(); setTimeout(() => map.invalidateSize(), 50);
+  document.querySelectorAll('#steps i').forEach((e, i) => e.classList.toggle('on', i <= st.i));
+  $('actTitle').textContent = st.t; $('actSub').textContent = st.s;
+  $('ptAt').textContent = active.from_address || (active.from_lat + ', ' + active.from_lng);
+  $('ptBt').textContent = active.to_address || (active.to_lat + ', ' + active.to_lng);
+  $('pName').textContent = active.passenger_name || 'Жолаушы';
+  const tel = $('pTel'); if (active.passenger_phone){ tel.textContent = active.passenger_phone; tel.href = 'tel:' + active.passenger_phone; tel.classList.remove('hidden'); } else tel.classList.add('hidden');
+
+  // навигация: А нүктесіне дейін немесе Б нүктесіне
+  const toB = active.status === 'in_trip' || active.status === 'arrived_dest';
+  const tgt = toB ? [active.to_lat, active.to_lng] : [active.from_lat, active.from_lng];
+  $('navBtn').href = `https://www.google.com/maps/dir/?api=1&destination=${tgt[0]},${tgt[1]}&travelmode=driving`;
+  $('navBtn').textContent = toB ? 'Навигация → Б нүктесі' : 'Навигация → А нүктесі';
+  $('navBtn').classList.toggle('hidden', active.status === 'arrived_pickup' || active.status === 'arrived_dest');
+
+  drawMap();
+  tick();
+  paintActions();
+  startPoll();
+}
+function drawMap(){
+  const a = [active.from_lat, active.from_lng], b = [active.to_lat, active.to_lng];
+  if (mA) mA.setLatLng(a); else mA = L.marker(a, {icon:pinIcon('А', false)}).addTo(map);
+  if (mB) mB.setLatLng(b); else mB = L.marker(b, {icon:pinIcon('Б', true)}).addTo(map);
+  if (routedFor === active.id) return;
+  routedFor = active.id;
+  if (routeLayer) map.removeLayer(routeLayer);
+  routeLayer = L.polyline([a, b], {color:'#888', weight:3, dashArray:'6 8'}).addTo(map);
+  map.fitBounds([a, b], {padding:[50, 50]});
+  const id = active.id;
+  fetch(`https://router.project-osrm.org/route/v1/driving/${a[1]},${a[0]};${b[1]},${b[0]}?overview=full&geometries=geojson`)
+    .then(r => r.json()).then(d => {
+      if (!d.routes || !d.routes[0] || routedFor !== id) return;
+      map.removeLayer(routeLayer);
+      routeLayer = L.geoJSON(d.routes[0].geometry, {style:{color:'#111', weight:4, opacity:.85}}).addTo(map);
+      map.fitBounds(routeLayer.getBounds(), {padding:[50, 50]});
+    }).catch(() => {});
+}
+
+/* таймер: қабылдағаннан кейін 10 минут, келген соң — күту уақыты */
+function tick(){
+  if (!active) return;
+  const now = Date.now() + offset, box = $('timerBox'), t = $('timer');
+  if (active.status === 'accepted'){
+    box.classList.remove('hidden'); $('timerLbl').textContent = 'А нүктесіне жету уақыты';
+    const left = (new Date(active.arrive_deadline).getTime() - now) / 1000;
+    t.textContent = (left < 0 ? '+' : '') + mmss(left); t.classList.toggle('late', left < 0);
+    if (left < 0) $('timerLbl').textContent = 'Кешігіп жатырсыз';
+  } else if (active.status === 'arrived_pickup'){
+    box.classList.remove('hidden'); $('timerLbl').textContent = 'Жолаушыны күту';
+    t.textContent = mmss((now - new Date(active.arrived_at).getTime()) / 1000); t.classList.remove('late');
+  } else if (active.status === 'in_trip'){
+    box.classList.remove('hidden'); $('timerLbl').textContent = 'Жолда';
+    t.textContent = mmss((now - new Date(active.trip_started_at).getTime()) / 1000); t.classList.remove('late');
+  } else {
+    box.classList.remove('hidden'); $('timerLbl').textContent = 'Төлем';
+    t.textContent = Number(active.price || 0).toLocaleString('ru-RU') + ' ₸'; t.classList.remove('late');
+  }
+}
+setInterval(tick, 500);
+
+function startPoll(){ if (!pollT) pollT = setInterval(() => refresh(true), 6000); }
+function stopPoll(){ clearInterval(pollT); pollT = null; }
+
+/* сырғыту батырмасы */
+function mountSlide(el, label, done){
+  el.innerHTML = `<div class="slide"><div class="fill"></div><div class="txt">${label}</div><div class="thumb"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div></div>`;
+  const sl = el.firstChild, th = sl.querySelector('.thumb'), fl = sl.querySelector('.fill');
+  let x0 = 0, drag = false, max = 0;
+  const set = x => { th.style.transform = `translateX(${x}px)`; fl.style.width = (x + 54) + 'px'; };
+  th.addEventListener('pointerdown', e => { drag = true; x0 = e.clientX; max = sl.clientWidth - th.offsetWidth - 10; th.setPointerCapture(e.pointerId); th.style.transition = fl.style.transition = 'none'; });
+  th.addEventListener('pointermove', e => { if (drag) set(Math.max(0, Math.min(max, e.clientX - x0))); });
+  const end = e => {
+    if (!drag) return; drag = false;
+    const x = Math.max(0, Math.min(max, e.clientX - x0));
+    th.style.transition = 'transform .25s'; fl.style.transition = 'width .25s';
+    if (x > max * .85){ set(max); if (navigator.vibrate) navigator.vibrate(30); sl.classList.add('busy'); done(); }
+    else set(0);
+  };
+  th.addEventListener('pointerup', end); th.addEventListener('pointercancel', end);
+}
+async function step(fn, after){
+  try { await rpc(fn, {p_token:S.token, p_order_id:active.id}); if (after) after(); } catch(e){ guard(e); }
+  await refresh();
+}
+function paintActions(){
+  const B = $('actBtn'), s = active.status;
+  if (B.dataset.s === s + active.id) return;      // сол күйде қайта салмау
+  B.dataset.s = s + active.id; B.innerHTML = '';
+  if (s === 'accepted'){
+    mountSlide(B, 'Я на месте', () => step('driver_arrived_pickup'));
+  } else if (s === 'arrived_pickup'){
+    B.innerHTML = '<button class="cta" id="goBtn">Начать поездку</button>';
+    $('goBtn').onclick = () => { $('goBtn').disabled = true;
+      step('driver_start_trip', () => { try { window.open(`https://www.google.com/maps/dir/?api=1&destination=${active.to_lat},${active.to_lng}&travelmode=driving`, '_blank', 'noopener'); } catch(e){} }); };
+  } else if (s === 'in_trip'){
+    mountSlide(B, 'На месте', () => step('driver_arrived_dest'));
+  } else if (s === 'arrived_dest'){
+    B.innerHTML = '<button class="cta" id="endBtn">Аяқтау</button>';
+    $('endBtn').onclick = () => { $('endBtn').disabled = true; endedByMe = true; step('driver_complete_order', () => toast('Сапар аяқталды')); };
+  }
+}
+
+$('logout').onclick = async () => {
+  try { if (online) await rpc('driver_set_online', {p_token:S.token, p_online:false}); } catch(e){ if (/ағымдағы/.test(e.message)) return toast(e.message); }
+  sessionLost();
+};
+
+if (S && S.token) showApp(); else showLogin();
+</script>
+<script src="taxi-extra.js" data-role="driver"></script>
+</body>
+</html>
