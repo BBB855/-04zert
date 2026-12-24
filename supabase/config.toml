@@ -1,0 +1,2 @@
+[functions.steam-login]
+verify_jwt = false
