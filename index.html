@@ -46,6 +46,10 @@ header{z-index:5}
 .slot.taken{background:#15803d}
 .slot img{width:32px;height:32px;border-radius:50%}
 input{font:inherit;padding:8px 14px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
+.online{display:inline-flex;flex-direction:column-reverse;align-items:flex-start;padding:12px 20px;min-width:190px;text-align:left}
+.online b{font-size:1.8rem;font-weight:500;line-height:1.3;color:#fff;margin:0}
+#online-label{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:#8f98a8}
+#online-label::before{content:"";display:inline-block;width:8px;height:8px;margin-right:8px;border-radius:50%;background:#2fc2ff}
 </style>
 </head>
 <body>
@@ -93,9 +97,9 @@ let lang = "ru";
 try { lang = localStorage.lang || "ru"; } catch {}
 const keys = "subtitle online servers login logout create join leave connect copy delete noServers loadError blue red win balance giveIp ipHint ipAsk waitIp full relogin duplicate cancel steamFail authFail tokenFail sname spass askPass wrongPass".split(" ");
 const words = {
-  kk: ["Сервер ашып, достарыңмен ойна","адам желіде","Серверлер","Steam арқылы кіру","Шығу","Сервер ашу","Кіру","Бөлмеден шығу","Қосылу","Командасын көшіру","Өшіру","Әзірге сервер жоқ. Кіріп, біріншісін ашыңыз.","Жүктелмеді: ","Көк","Қызыл","жеңу мүмкіндігі","Тең бөлу","IP беру","Сервердің IP:порты (мысалы 1.2.3.4:27015)","Барлығы жиналды. IP беріңіз.","IP күтілуде","Бұл команда толы","Шығып, Steam арқылы қайта кіріңіз.","Сізде сервер бар. Алдымен оны өшіріңіз.","Кіру тоқтатылды.","Steam кіруді растамады.","Кіру сәтсіз (сервер қатесі).","Кіру сәтсіз, қайта көріңіз.","Сервер атауы","Пароль (міндетті емес)","Сервер паролін енгізіңіз","Пароль қате"],
-  ru: ["Создавай сервер и играй с друзьями","человек онлайн","Серверы","Войти через Steam","Выйти","Создать сервер","Войти","Покинуть комнату","Подключиться","Скопировать команду","Удалить","Серверов пока нет. Войдите и создайте первый.","Не удалось загрузить: ","Синие","Красные","шанс победы","Сбалансировать","Выдать IP","IP:порт сервера (например 1.2.3.4:27015)","Все собрались. Выдайте IP.","Ожидаем IP","Эта команда заполнена","Выйдите и войдите через Steam заново.","У вас уже есть сервер. Сначала удалите его.","Вход отменён.","Steam не подтвердил вход.","Не удалось войти (ошибка сервера).","Не удалось войти, попробуйте ещё раз.","Название сервера","Пароль (необязательно)","Введите пароль сервера","Неверный пароль"],
-  en: ["Create a server and play with friends","players online","Servers","Sign in with Steam","Sign out","Create server","Join","Leave room","Connect","Copy command","Delete","No servers yet. Sign in and create the first one.","Could not load: ","Blue","Red","win chance","Balance teams","Send IP","Server IP:port (e.g. 1.2.3.4:27015)","Everyone is in. Send the IP.","Waiting for IP","This team is full","Sign out and sign in with Steam again.","You already have a server. Delete it first.","Sign-in cancelled.","Steam did not confirm the sign-in.","Sign-in failed (server error).","Sign-in failed, try again.","Server name","Password (optional)","Enter the server password","Wrong password"]
+  kk: ["Сервер ашып, достарыңмен ойна","желіде","Серверлер","Steam арқылы кіру","Шығу","Сервер ашу","Кіру","Бөлмеден шығу","Қосылу","Командасын көшіру","Өшіру","Әзірге сервер жоқ. Кіріп, біріншісін ашыңыз.","Жүктелмеді: ","Көк","Қызыл","жеңу мүмкіндігі","Тең бөлу","IP беру","Сервердің IP:порты (мысалы 1.2.3.4:27015)","Барлығы жиналды. IP беріңіз.","IP күтілуде","Бұл команда толы","Шығып, Steam арқылы қайта кіріңіз.","Сізде сервер бар. Алдымен оны өшіріңіз.","Кіру тоқтатылды.","Steam кіруді растамады.","Кіру сәтсіз (сервер қатесі).","Кіру сәтсіз, қайта көріңіз.","Сервер атауы","Пароль (міндетті емес)","Сервер паролін енгізіңіз","Пароль қате"],
+  ru: ["Создавай сервер и играй с друзьями","в сети","Серверы","Войти через Steam","Выйти","Создать сервер","Войти","Покинуть комнату","Подключиться","Скопировать команду","Удалить","Серверов пока нет. Войдите и создайте первый.","Не удалось загрузить: ","Синие","Красные","шанс победы","Сбалансировать","Выдать IP","IP:порт сервера (например 1.2.3.4:27015)","Все собрались. Выдайте IP.","Ожидаем IP","Эта команда заполнена","Выйдите и войдите через Steam заново.","У вас уже есть сервер. Сначала удалите его.","Вход отменён.","Steam не подтвердил вход.","Не удалось войти (ошибка сервера).","Не удалось войти, попробуйте ещё раз.","Название сервера","Пароль (необязательно)","Введите пароль сервера","Неверный пароль"],
+  en: ["Create a server and play with friends","online","Servers","Sign in with Steam","Sign out","Create server","Join","Leave room","Connect","Copy command","Delete","No servers yet. Sign in and create the first one.","Could not load: ","Blue","Red","win chance","Balance teams","Send IP","Server IP:port (e.g. 1.2.3.4:27015)","Everyone is in. Send the IP.","Waiting for IP","This team is full","Sign out and sign in with Steam again.","You already have a server. Delete it first.","Sign-in cancelled.","Steam did not confirm the sign-in.","Sign-in failed (server error).","Sign-in failed, try again.","Server name","Password (optional)","Enter the server password","Wrong password"]
 };
 const t = k => words[lang][keys.indexOf(k)];
 let user = null, profile = null;
@@ -220,7 +224,7 @@ $("form").onsubmit = e => {
 let vid = crypto.randomUUID();
 try { vid = localStorage.vid ||= vid; } catch {}
 const room = db.channel("online", {config:{presence:{key:vid}}});
-room.on("presence", {event:"sync"}, () => $("online").textContent = Object.keys(room.presenceState()).length)
+room.on("presence", {event:"sync"}, () => $("online").textContent = Object.keys(room.presenceState()).length.toLocaleString("en-US"))
   .subscribe(async st => {
     if (st === "SUBSCRIBED") await room.track({});
     else $("online").textContent = "…";
