@@ -44,6 +44,7 @@ header{z-index:5}
 .slot:disabled{cursor:default}
 .slot.taken{background:#15803d}
 .slot img{width:32px;height:32px;border-radius:50%}
+input{font:inherit;padding:8px 14px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
 </style>
 </head>
 <body>
@@ -71,6 +72,8 @@ header{z-index:5}
 <h2 id="servers-title">Серверы</h2>
 <div id="me"></div>
 <form id="form" hidden>
+  <input name="name" maxlength="40" required>
+  <input name="pass" type="password" maxlength="40" autocomplete="new-password">
   <select name="map" aria-label="Карта"><option>de_dust2</option><option>de_mirage</option><option>de_inferno</option><option>de_nuke</option><option>de_ancient</option></select>
   <select name="size" aria-label="Формат"><option value="1">1 на 1</option><option value="2">2 на 2</option><option value="5" selected>5 на 5</option></select>
   <button id="create-server">Создать сервер</button>
@@ -87,11 +90,11 @@ const db = supabase.createClient(URL_, KEY);
 const $ = id => document.getElementById(id);
 let lang = "ru";
 try { lang = localStorage.lang || "ru"; } catch {}
-const keys = "subtitle online servers login logout create join leave connect copy delete noServers loadError blue red win balance giveIp ipHint ipAsk waitIp full relogin duplicate cancel steamFail authFail tokenFail".split(" ");
+const keys = "subtitle online servers login logout create join leave connect copy delete noServers loadError blue red win balance giveIp ipHint ipAsk waitIp full relogin duplicate cancel steamFail authFail tokenFail sname spass askPass wrongPass".split(" ");
 const words = {
-  kk: ["Сервер ашып, достарыңмен ойна","адам желіде","Серверлер","Steam арқылы кіру","Шығу","Сервер ашу","Кіру","Бөлмеден шығу","Қосылу","Командасын көшіру","Өшіру","Әзірге сервер жоқ. Кіріп, біріншісін ашыңыз.","Жүктелмеді: ","Көк","Қызыл","жеңу мүмкіндігі","Тең бөлу","IP беру","Сервердің IP:порты (мысалы 1.2.3.4:27015)","Барлығы жиналды. IP беріңіз.","IP күтілуде","Бұл команда толы","Шығып, Steam арқылы қайта кіріңіз.","Сізде сервер бар. Алдымен оны өшіріңіз.","Кіру тоқтатылды.","Steam кіруді растамады.","Кіру сәтсіз (сервер қатесі).","Кіру сәтсіз, қайта көріңіз."],
-  ru: ["Создавай сервер и играй с друзьями","человек онлайн","Серверы","Войти через Steam","Выйти","Создать сервер","Войти","Покинуть комнату","Подключиться","Скопировать команду","Удалить","Серверов пока нет. Войдите и создайте первый.","Не удалось загрузить: ","Синие","Красные","шанс победы","Сбалансировать","Выдать IP","IP:порт сервера (например 1.2.3.4:27015)","Все собрались. Выдайте IP.","Ожидаем IP","Эта команда заполнена","Выйдите и войдите через Steam заново.","У вас уже есть сервер. Сначала удалите его.","Вход отменён.","Steam не подтвердил вход.","Не удалось войти (ошибка сервера).","Не удалось войти, попробуйте ещё раз."],
-  en: ["Create a server and play with friends","players online","Servers","Sign in with Steam","Sign out","Create server","Join","Leave room","Connect","Copy command","Delete","No servers yet. Sign in and create the first one.","Could not load: ","Blue","Red","win chance","Balance teams","Send IP","Server IP:port (e.g. 1.2.3.4:27015)","Everyone is in. Send the IP.","Waiting for IP","This team is full","Sign out and sign in with Steam again.","You already have a server. Delete it first.","Sign-in cancelled.","Steam did not confirm the sign-in.","Sign-in failed (server error).","Sign-in failed, try again."]
+  kk: ["Сервер ашып, достарыңмен ойна","адам желіде","Серверлер","Steam арқылы кіру","Шығу","Сервер ашу","Кіру","Бөлмеден шығу","Қосылу","Командасын көшіру","Өшіру","Әзірге сервер жоқ. Кіріп, біріншісін ашыңыз.","Жүктелмеді: ","Көк","Қызыл","жеңу мүмкіндігі","Тең бөлу","IP беру","Сервердің IP:порты (мысалы 1.2.3.4:27015)","Барлығы жиналды. IP беріңіз.","IP күтілуде","Бұл команда толы","Шығып, Steam арқылы қайта кіріңіз.","Сізде сервер бар. Алдымен оны өшіріңіз.","Кіру тоқтатылды.","Steam кіруді растамады.","Кіру сәтсіз (сервер қатесі).","Кіру сәтсіз, қайта көріңіз.","Сервер атауы","Пароль (міндетті емес)","Сервер паролін енгізіңіз","Пароль қате"],
+  ru: ["Создавай сервер и играй с друзьями","человек онлайн","Серверы","Войти через Steam","Выйти","Создать сервер","Войти","Покинуть комнату","Подключиться","Скопировать команду","Удалить","Серверов пока нет. Войдите и создайте первый.","Не удалось загрузить: ","Синие","Красные","шанс победы","Сбалансировать","Выдать IP","IP:порт сервера (например 1.2.3.4:27015)","Все собрались. Выдайте IP.","Ожидаем IP","Эта команда заполнена","Выйдите и войдите через Steam заново.","У вас уже есть сервер. Сначала удалите его.","Вход отменён.","Steam не подтвердил вход.","Не удалось войти (ошибка сервера).","Не удалось войти, попробуйте ещё раз.","Название сервера","Пароль (необязательно)","Введите пароль сервера","Неверный пароль"],
+  en: ["Create a server and play with friends","players online","Servers","Sign in with Steam","Sign out","Create server","Join","Leave room","Connect","Copy command","Delete","No servers yet. Sign in and create the first one.","Could not load: ","Blue","Red","win chance","Balance teams","Send IP","Server IP:port (e.g. 1.2.3.4:27015)","Everyone is in. Send the IP.","Waiting for IP","This team is full","Sign out and sign in with Steam again.","You already have a server. Delete it first.","Sign-in cancelled.","Steam did not confirm the sign-in.","Sign-in failed (server error).","Sign-in failed, try again.","Server name","Password (optional)","Enter the server password","Wrong password"]
 };
 const t = k => words[lang][keys.indexOf(k)];
 let user = null, profile = null;
@@ -114,13 +117,16 @@ function applyLanguage(next) {
   $("servers-title").textContent = t("servers");
   $("create-server").textContent = t("create");
   document.querySelectorAll("[data-lang]").forEach(b => b.classList.toggle("active", b.dataset.lang === lang));
+  $("form").elements.name.placeholder = t("sname");
+  $("form").elements.pass.placeholder = t("spass");
   header(); load();
 }
 document.querySelectorAll("[data-lang]").forEach(b => b.onclick = () => applyLanguage(b.dataset.lang));
 
 async function run(q) {
   const {error} = await q;
-  say(error && (error.message.includes("TEAM_FULL") ? t("full") : error.message));
+  const m = error?.message || "";
+  say(m.includes("TEAM_FULL") ? t("full") : m.includes("WRONG_PASSWORD") ? t("wrongPass") : m);
   load();
 }
 // Екі команданың рейтингі ең жақын болатын бөлуді табады
@@ -147,7 +153,7 @@ async function load() {
     const li = el("li", "", {className:"room"});
     const players = sp.data.filter(x => x.server_id === r.id);
     const full = players.length === r.size * 2, owner = user?.id === r.owner;
-    li.append(el("b", `${r.map}, ${r.size} vs ${r.size}, ${players.length}/${r.size * 2}`));
+    li.append(el("b", `${r.has_password ? "🔒 " : ""}${r.name || "Server"}: ${r.map}, ${r.size} vs ${r.size}, ${players.length}/${r.size * 2}`));
     const teams = [1, 2].map(n => players.filter(p => p.team === n));
     const box = el("div", "", {className:"teams"});
     teams.forEach((team, i) => {
@@ -166,7 +172,10 @@ async function load() {
         else {
           slot.textContent = user && !mine ? "+ " + t("join") : "";
           slot.disabled = !user || !!mine;
-          slot.onclick = () => run(db.from("server_players").insert({server_id:r.id, team:i + 1}));
+          slot.onclick = () => {
+            const pass = r.has_password && !owner ? prompt(t("askPass")) : "";
+            if (pass !== null) run(db.rpc("join_room", {p_server:r.id, p_team:i + 1, p_pass:pass}));
+          };
         }
         col.append(slot);
       }
@@ -201,9 +210,11 @@ document.addEventListener("click", e => { if (!e.target.closest("#auth, #menu"))
 $("form").onsubmit = e => {
   e.preventDefault();
   if (!profile) return say(t("relogin"));
-  const f = new FormData(e.target);
-  run(db.from("servers").insert({map:f.get("map"), size:+f.get("size")}).then(r =>
-    r.error?.code === "23505" ? {error:{message:t("duplicate")}} : r));
+  const form = e.target, f = new FormData(form);
+  run(db.rpc("create_room", {p_name:f.get("name"), p_map:f.get("map"), p_size:+f.get("size"), p_pass:f.get("pass")}).then(r => {
+    if (!r.error) form.reset(), form.elements.size.value = "5";
+    return r.error?.code === "23505" ? {error:{message:t("duplicate")}} : r;
+  }));
 };
 let vid = crypto.randomUUID();
 try { vid = localStorage.vid ||= vid; } catch {}
