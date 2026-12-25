@@ -1,150 +1,209 @@
 <!doctype html>
 <html lang="kk">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,500;0,700;0,800;1,900&display=swap" rel="stylesheet">
 <title>CS2 серверлері</title>
 <style>
-:root{--bg:#e9ecef;--fg:#17202b;--card:#fff;--line:#c5ccd4;--hot:#b4530a;color-scheme:light dark}
-@media(prefers-color-scheme:dark){:root{--bg:#161c24;--fg:#e6ebf0;--card:#202833;--line:#384453;--hot:#f0a04b}}
-body{margin:0 auto;max-width:760px;padding:16px;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}
+:root{--bg:#0d1018;--fg:#f2f5fa;--card:#171b27;--line:#343b4f;--hot:#6080ff;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;padding:0;background:var(--bg);color:var(--fg);font:16px/1.5 Montserrat,system-ui,sans-serif}
 header,li,form{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
-header{justify-content:space-between}
-h1{font-size:1.5rem}
+.hero{position:relative;isolation:isolate;overflow:hidden;min-height:690px;padding:16px;text-align:center;background:radial-gradient(circle at 50% 30%,#3a4258,#0d1018 75%)}
+.hero-video{position:absolute;z-index:-2;inset:0;width:100%;height:100%;object-fit:cover}
+.hero-overlay{position:absolute;z-index:-1;inset:0;background:linear-gradient(180deg,rgba(8,11,19,.72),rgba(8,11,19,.45) 48%,#0d1018 100%)}
+header{position:relative;z-index:1;justify-content:space-between;max-width:1000px;margin:0 auto;backdrop-filter:blur(12px);border-radius:10px;padding:1px 20px}
+.lang-switch{display:flex;gap:6px;margin-left:auto;margin-right:12px}
+.lang-switch button{padding:6px 10px;border-radius:6px;font-size:.85rem}
+.lang-switch button.active{background:var(--hot);border-color:var(--hot);color:#fff}
+header b{font-size:1.3rem}
+button,select,a.btn{font:inherit;padding:8px 14px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer;text-decoration:none}
+#auth{background:var(--hot);border:0;border-radius:6px;color:#fff;font-weight:700}
+h1{font-size:clamp(2.2rem,6vw,4.8rem);line-height:1.05;margin:80px auto 16px;max-width:12em}
+.hero>p{position:relative;z-index:1}
+.online{position:relative;z-index:1;display:inline-block;margin:16px;padding:10px 20px;background:rgba(20,24,36,.9);border-radius:8px}
+.online b{font-size:1.8rem;color:#5fe08a;margin-right:8px}
+main{max-width:1000px;margin:auto;padding:24px 16px}
+h2{font-size:1.4rem}
 ul{list-style:none;padding:0}
 li{background:var(--card);border-left:4px solid var(--hot);padding:12px;margin:8px 0}
 li span{flex:1}
-button,select,a.btn{font:inherit;padding:8px 14px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer;text-decoration:none}
-a.btn,form button{border-color:var(--hot)}
 [hidden]{display:none!important}
-
-:root{color-scheme:dark;--bg:#0d1018;--fg:#f2f5fa;--card:#171b27;--line:#343b4f;--hot:#6080ff}
-body{max-width:none;padding:0;font-family:Montserrat,system-ui,sans-serif}
-.hero{padding:16px;text-align:center;background:radial-gradient(circle at 50% 30%,#3a4258,#0d1018 75%)}
-header{max-width:1000px;margin:0 auto;background:#141824;border-radius:10px;padding:10px 20px}
-header b{font-size:1.3rem}
-nav{display:flex;gap:24px}nav a{color:#b9c0d4;text-decoration:none}
-#auth{background:var(--hot);border:0;border-radius:6px;color:#fff;font-weight:700}
-h1{font-size:clamp(2.2rem,6vw,4.8rem);line-height:1.05;margin:80px auto 16px;max-width:12em}
-.online{display:inline-block;margin:16px;padding:10px 20px;background:#141824;border-radius:8px}
-.online b{font-size:1.8rem;color:#5fe08a;margin-right:8px}
-.games{display:flex;flex-wrap:wrap;gap:18px;justify-content:center;align-items:center;margin:16px 0 32px}
-.game{width:300px;height:380px;border-radius:14px;display:flex;flex-direction:column;justify-content:space-between;padding:24px;box-sizing:border-box;color:#fff;text-decoration:none;font:italic 900 2.2rem/1.1 Montserrat,system-ui,sans-serif;background:linear-gradient(160deg,#2c4a78,#08101f);transition:transform .2s}
-.game small{font:600 1rem Montserrat,system-ui,sans-serif}
-.cs2{height:410px;background:linear-gradient(170deg,#c56a05,#f29a1f 45%,#160c02)}
-.rust{background:linear-gradient(160deg,#a52a18,#2a0704)}
-a.game:hover{transform:translateY(-6px)}
-main{max-width:760px;margin:auto;padding:16px}
-@media(max-width:700px){nav{display:none}h1{margin-top:40px}}
 li.room{display:block}
-.teams{display:flex;gap:16px;flex-wrap:wrap;margin:10px 0}.teams>div{flex:1;min-width:220px}
-.p{display:flex;gap:8px;align-items:center;margin:4px 0}.p img{width:32px;height:32px;border-radius:50%}
+.teams{display:flex;gap:16px;flex-wrap:wrap;margin:10px 0}
+.teams>div{flex:1;min-width:220px}
+.p{display:flex;gap:8px;align-items:center;margin:4px 0}
+.p img{width:32px;height:32px;border-radius:50%}
+@media(max-width:700px){.hero{min-height:560px}h1{margin-top:64px}}
+header{z-index:5}
+#menu{position:absolute;right:12px;top:100%;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;align-items:center;gap:8px;min-width:200px}
+#menu img{width:64px;height:64px;border-radius:50%}
+.team{border-top:4px solid #3b82f6;padding-top:8px}.team.red{border-color:#ef4444}
+.slot{display:flex;gap:8px;align-items:center;width:100%;min-height:46px;margin:6px 0;padding:6px 10px;border:0;border-radius:6px;background:#4b5263;color:#fff}
+.slot:disabled{cursor:default}
+.slot.taken{background:#15803d}
+.slot img{width:32px;height:32px;border-radius:50%}
 </style>
 </head>
 <body>
 <div class="hero">
-<header><b>MYSHOKE</b><nav><a href="#games">Ойындар</a><a href="#servers">Серверлер</a></nav><button id="auth">Steam арқылы кіру</button></header>
-<h1>CS2 ойын серверлері</h1>
-<p>Сервер ашып, достарыңмен бірден ойна</p>
-<div class="online" role="status"><b id="online">…</b>адам желіде</div>
-<div class="games" id="games">
-<div class="game">CS:GO<small>Жақында</small></div>
-<a class="game cs2" href="#servers">COUNTER<br>STRIKE 2<small>Серверлерді көру</small></a>
-<div class="game rust">RUST<small>Жақында</small></div>
-</div></div>
+  <video class="hero-video" autoplay muted loop playsinline>
+    <source src="cyber.mp4" type="video/mp4">
+  </video>
+  <div class="hero-overlay" aria-hidden="true"></div>
+  <header style="background-color: #0e1020;">
+    <b><img src="Алғашқы нұсқа@1x.png" alt="" style="height: 70px;"></b>
+    <div class="lang-switch" aria-label="Language">
+      <button type="button" data-lang="kk">KZ</button>
+      <button type="button" data-lang="ru" class="active">RU</button>
+      <button type="button" data-lang="en">EN</button>
+    </div>
+    <button id="auth" style="font-size: 12px;">Войти через Steam</button>
+    <div id="menu" hidden><img id="menu-avatar" alt=""><b id="menu-name"></b><button type="button" id="logout"></button></div>
+  </header>
+</br>
+  <p id="hero-subtitle" style="font-size: 12px;">Создавай сервер и играй с друзьями</p>
+  <div class="online" role="status"><b id="online">…</b><span id="online-label">человек играет</span></div>
+</div>
+
 <main id="servers">
-<h2>Серверлер</h2>
+<h2 id="servers-title">Серверы</h2>
 <div id="me"></div>
 <form id="form" hidden>
   <select name="map" aria-label="Карта"><option>de_dust2</option><option>de_mirage</option><option>de_inferno</option><option>de_nuke</option><option>de_ancient</option></select>
-  <select name="size" aria-label="Формат"><option value="1">1ге1</option><option value="2">2ге2</option><option value="5" selected>5ке5</option></select>
-  <button>Сервер ашу</button>
+  <select name="size" aria-label="Формат"><option value="1">1 на 1</option><option value="2">2 на 2</option><option value="5" selected>5 на 5</option></select>
+  <button id="create-server">Создать сервер</button>
 </form>
 <p id="msg" role="status"></p>
 <ul id="list"></ul>
 </main>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 const URL_ = "https://odducscxseksxobozehx.supabase.co";
 const KEY = "sb_publishable_qXN_t_u1FtLTYShRaPvdVA_QLEi7uSs";
 const db = supabase.createClient(URL_, KEY);
 const $ = id => document.getElementById(id);
-const label = {pending:"Кезекте", starting:"Іске қосылып жатыр", running:"Дайын", error:"Қате"};
-let user = null;
+let lang = "ru";
+try { lang = localStorage.lang || "ru"; } catch {}
+const keys = "subtitle online servers login logout create join leave connect copy delete noServers loadError blue red win balance giveIp ipHint ipAsk waitIp full relogin duplicate cancel steamFail authFail tokenFail".split(" ");
+const words = {
+  kk: ["Сервер ашып, достарыңмен ойна","адам желіде","Серверлер","Steam арқылы кіру","Шығу","Сервер ашу","Кіру","Бөлмеден шығу","Қосылу","Командасын көшіру","Өшіру","Әзірге сервер жоқ. Кіріп, біріншісін ашыңыз.","Жүктелмеді: ","Көк","Қызыл","жеңу мүмкіндігі","Тең бөлу","IP беру","Сервердің IP:порты (мысалы 1.2.3.4:27015)","Барлығы жиналды. IP беріңіз.","IP күтілуде","Бұл команда толы","Шығып, Steam арқылы қайта кіріңіз.","Сізде сервер бар. Алдымен оны өшіріңіз.","Кіру тоқтатылды.","Steam кіруді растамады.","Кіру сәтсіз (сервер қатесі).","Кіру сәтсіз, қайта көріңіз."],
+  ru: ["Создавай сервер и играй с друзьями","человек онлайн","Серверы","Войти через Steam","Выйти","Создать сервер","Войти","Покинуть комнату","Подключиться","Скопировать команду","Удалить","Серверов пока нет. Войдите и создайте первый.","Не удалось загрузить: ","Синие","Красные","шанс победы","Сбалансировать","Выдать IP","IP:порт сервера (например 1.2.3.4:27015)","Все собрались. Выдайте IP.","Ожидаем IP","Эта команда заполнена","Выйдите и войдите через Steam заново.","У вас уже есть сервер. Сначала удалите его.","Вход отменён.","Steam не подтвердил вход.","Не удалось войти (ошибка сервера).","Не удалось войти, попробуйте ещё раз."],
+  en: ["Create a server and play with friends","players online","Servers","Sign in with Steam","Sign out","Create server","Join","Leave room","Connect","Copy command","Delete","No servers yet. Sign in and create the first one.","Could not load: ","Blue","Red","win chance","Balance teams","Send IP","Server IP:port (e.g. 1.2.3.4:27015)","Everyone is in. Send the IP.","Waiting for IP","This team is full","Sign out and sign in with Steam again.","You already have a server. Delete it first.","Sign-in cancelled.","Steam did not confirm the sign-in.","Sign-in failed (server error).","Sign-in failed, try again."]
+};
+const t = k => words[lang][keys.indexOf(k)];
+let user = null, profile = null;
+const el = (tag, text = "", props = {}) => Object.assign(document.createElement(tag), {textContent: text, ...props});
+const sum = a => a.reduce((n, p) => n + p.profiles.rating, 0);
+const say = m => $("msg").textContent = m || "";
 
-function el(tag, text, props = {}) {
-  return Object.assign(document.createElement(tag), {textContent: text, ...props});
+function header() {
+  $("auth").textContent = user ? (profile?.name || "Steam") + " ▾" : t("login");
+  $("menu-name").textContent = profile?.name || "";
+  $("menu-avatar").src = profile?.avatar || "";
+  $("logout").textContent = t("logout");
 }
-// Барлық бөлу нұсқасын тексеріп, рейтинг айырмасы ең азын таңдайды
-function balance(players) {
-  const need = Math.floor(players.length / 2), sum = t => t.reduce((n, p) => n + p.rating, 0);
-  let best;
+function applyLanguage(next) {
+  lang = next;
+  try { localStorage.lang = next; } catch {}
+  document.documentElement.lang = lang;
+  $("hero-subtitle").textContent = t("subtitle");
+  $("online-label").textContent = t("online");
+  $("servers-title").textContent = t("servers");
+  $("create-server").textContent = t("create");
+  document.querySelectorAll("[data-lang]").forEach(b => b.classList.toggle("active", b.dataset.lang === lang));
+  header(); load();
+}
+document.querySelectorAll("[data-lang]").forEach(b => b.onclick = () => applyLanguage(b.dataset.lang));
+
+async function run(q) {
+  const {error} = await q;
+  say(error && (error.message.includes("TEAM_FULL") ? t("full") : error.message));
+  load();
+}
+// Екі команданың рейтингі ең жақын болатын бөлуді табады
+async function balanceTeams(players) {
+  let best, diff = Infinity;
   for (let m = 0; m < 1 << players.length; m++) {
-    const a = players.filter((_, i) => m >> i & 1), b = players.filter((_, i) => !(m >> i & 1));
-    if (a.length !== need) continue;
-    const diff = Math.abs(sum(a) / (a.length || 1) - sum(b) / (b.length || 1));
-    if (!best || diff < best.diff) best = {a, b, diff};
+    const a = players.filter((_, i) => m >> i & 1);
+    if (a.length !== players.length >> 1) continue;
+    const d = Math.abs(2 * sum(a) - sum(players));
+    if (d < diff) { diff = d; best = a; }
   }
-  const avg = t => sum(t) / (t.length || 1);
-  best.chance = Math.round(100 / (1 + 10 ** ((avg(best.b) - avg(best.a)) / 400)));
-  return best;
+  for (const p of players) await db.from("server_players").update({team: best.includes(p) ? 1 : 2}).eq("user_id", p.user_id);
+  load();
 }
-function card(p) {
-  const d = el("div", "", {className:"p"});
-  d.append(el("img", "", {src:p.avatar || "", alt:""}), el("span",
-    `${p.name}: ${p.rating}${p.faceit_elo ? " FACEIT" : " (болжам)"}, ${p.hours ?? "?"} сағ, K/D ${p.kd ?? "?"}`));
-  return d;
-}
-function report(r) { $("msg").textContent = r.error ? r.error.message : ""; load(); }
 async function load() {
-  const [s, sp] = await Promise.all([
+  const [s, sp, ips] = await Promise.all([
     db.from("servers").select().order("created_at"),
-    db.from("server_players").select("*, profiles(*)").order("joined_at")]);
-  if (s.error || sp.error) return $("msg").textContent = "Тізім жүктелмеді: " + (s.error || sp.error).message;
+    db.from("server_players").select("*, profiles(*)").order("joined_at"),
+    db.from("server_ips").select()]);
+  const err = s.error || sp.error || ips.error;
+  if (err) return say(t("loadError") + err.message);
   const mine = sp.data.find(x => x.user_id === user?.id);
   $("list").replaceChildren(...s.data.map(r => {
     const li = el("li", "", {className:"room"});
-    const players = sp.data.filter(x => x.server_id === r.id).map(x => x.profiles);
-    li.append(el("b", `${r.map}, ${r.size}ге${r.size}, ${players.length}/${r.size * 2}. ${label[r.status]}`));
-    if (players.length > 1) {
-      const t = balance(players), box = el("div", "", {className:"teams"});
-      for (const [name, team, pc] of [["A командасы", t.a, t.chance], ["B командасы", t.b, 100 - t.chance]]) {
-        const col = el("div", "");
-        col.append(el("b", `${name}: жеңу мүмкіндігі ${pc}%`), ...team.map(card));
-        box.append(col);
+    const players = sp.data.filter(x => x.server_id === r.id);
+    const full = players.length === r.size * 2, owner = user?.id === r.owner;
+    li.append(el("b", `${r.map}, ${r.size} vs ${r.size}, ${players.length}/${r.size * 2}`));
+    const teams = [1, 2].map(n => players.filter(p => p.team === n));
+    const box = el("div", "", {className:"teams"});
+    teams.forEach((team, i) => {
+      const col = el("div", "", {className:"team " + (i ? "red" : "blue")});
+      let title = t(i ? "red" : "blue");
+      if (teams[0].length && teams[1].length) {
+        const avg = a => sum(a) / a.length;
+        const chance = Math.round(100 / (1 + 10 ** ((avg(teams[1 - i]) - avg(team)) / 400)));
+        title += `: ${t("win")} ${chance}%`;
       }
-      const gap = Math.abs(t.chance - 50);
-      li.append(box, el("p", players.length < r.size * 2 ? "Толық жиналған жоқ, бөлу өзгеруі мүмкін."
-        : gap <= 5 ? "Командалар тең бөлінді." : gap <= 12 ? "Аздап айырма бар." : "Тең емес: бір команда анық күшті."));
-    } else li.append(...players.map(card));
+      col.append(el("b", title));
+      for (let k = 0; k < r.size; k++) {
+        const p = team[k]?.profiles;
+        const slot = el(p ? "div" : "button", "", {className:"slot" + (p ? " taken" : "")});
+        if (p) slot.append(el("img", "", {src:p.avatar || "", alt:""}), el("span", `${p.name} (${p.rating})`));
+        else {
+          slot.textContent = user && !mine ? "+ " + t("join") : "";
+          slot.disabled = !user || !!mine;
+          slot.onclick = () => run(db.from("server_players").insert({server_id:r.id, team:i + 1}));
+        }
+        col.append(slot);
+      }
+      box.append(col);
+    });
+    li.append(box);
     const btn = (text, onclick) => li.append(el("button", text, {onclick}));
-    if (user && mine?.server_id !== r.id && !mine && players.length < r.size * 2)
-      btn("Бөлмеге кіру", async () => report(await db.from("server_players").insert({server_id:r.id})));
-    if (mine?.server_id === r.id)
-      btn("Бөлмеден шығу", async () => report(await db.from("server_players").delete().eq("user_id", user.id)));
-    if (r.status === "running") {
-      li.append(el("a", "Қосылу", {className:"btn", href:"steam://connect/" + r.address}));
-      btn("Командасын көшіру", () => navigator.clipboard.writeText("connect " + r.address));
+    const address = ips.data.find(x => x.server_id === r.id)?.address || (mine?.server_id === r.id && r.address);
+    if (address) {
+      li.append(el("p", "connect " + address), el("a", t("connect"), {className:"btn", href:"steam://connect/" + address}));
+      btn(t("copy"), () => navigator.clipboard.writeText("connect " + address));
+    } else if (full) li.append(el("p", owner ? t("ipAsk") : t("waitIp")));
+    if (mine?.server_id === r.id) btn(t("leave"), () => run(db.from("server_players").delete().eq("user_id", user.id)));
+    if (owner) {
+      if (players.length > 1) btn(t("balance"), () => balanceTeams(players));
+      if (full) btn(t("giveIp"), () => {
+        const ip = prompt(t("ipHint"), address || "");
+        if (ip) run(db.from("server_ips").upsert({server_id:r.id, address:ip.trim()}));
+      });
+      btn(t("delete"), () => run(db.from("servers").delete().eq("id", r.id)));
     }
-    if (user?.id === r.owner) btn("Өшіру", async () => report(await db.from("servers").delete().eq("id", r.id)));
     return li;
   }));
-  if (!s.data.length) $("list").append(el("li", "Әзірге сервер жоқ. Кіріп, біріншісін ашыңыз."));
+  if (!s.data.length) $("list").append(el("li", t("noServers")));
 }
-$("auth").onclick = async () => {
-  if (user) { await db.auth.signOut(); location.reload(); }
+$("auth").onclick = () => {
+  if (user) $("menu").hidden = !$("menu").hidden;
   else location.href = URL_ + "/functions/v1/steam-login";
 };
-$("form").onsubmit = async e => {
+$("logout").onclick = async () => { await db.auth.signOut(); location.reload(); };
+document.addEventListener("click", e => { if (!e.target.closest("#auth, #menu")) $("menu").hidden = true; });
+$("form").onsubmit = e => {
   e.preventDefault();
+  if (!profile) return say(t("relogin"));
   const f = new FormData(e.target);
-  const {data, error} = await db.from("servers").insert({map:f.get("map"), size:+f.get("size")}).select().single();
-  $("msg").textContent = !error ? "" : error.code === "23505" ? "Сізде сервер бар. Алдымен оны өшіріңіз." : error.message;
-  if (data) {
-    await db.from("server_players").delete().eq("user_id", user.id);
-    await db.from("server_players").insert({server_id:data.id});
-  }
-  load();
+  run(db.from("servers").insert({map:f.get("map"), size:+f.get("size")}).then(r =>
+    r.error?.code === "23505" ? {error:{message:t("duplicate")}} : r));
 };
 let vid = crypto.randomUUID();
 try { vid = localStorage.vid ||= vid; } catch {}
@@ -158,21 +217,22 @@ room.on("presence", {event:"sync"}, () => $("online").textContent = Object.keys(
   const hash = new URLSearchParams(location.hash.slice(1));
   const token = hash.get("token"), fail = hash.get("error");
   if (fail) {
-    $("msg").textContent = {cancel:"Кіру тоқтатылды.", steam:"Steam растамады, қайта көріңіз."}[fail] || "Кіру сәтсіз (сервер қатесі).";
+    $("msg").textContent = {cancel:t("cancel"), steam:t("steamFail")}[fail] || t("authFail");
     history.replaceState(null, "", location.pathname);
   }
   if (token) {
     const {error} = await db.auth.verifyOtp({token_hash: token, type: "email"});
     history.replaceState(null, "", location.pathname);
-    if (error) $("msg").textContent = "Кіру сәтсіз, қайта көріңіз.";
+    if (error) $("msg").textContent = t("tokenFail");
   }
   user = (await db.auth.getUser()).data.user;
   if (user) {
-    $("auth").textContent = "Шығу"; $("form").hidden = false;
-    const {data} = await db.from("profiles").select().eq("id", user.id).maybeSingle();
-    if (data) $("me").replaceChildren(card(data));
+    $("form").hidden = false;
+    profile = (await db.from("profiles").select().eq("id", user.id).maybeSingle()).data;
   }
-  load(); setInterval(load, 5000);
+  const notice = $("msg").textContent;
+  applyLanguage(lang); setInterval(load, 5000);
+  if (user && !profile && !notice) say(t("relogin"));
 })();
 </script>
 </body>
