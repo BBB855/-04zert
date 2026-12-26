@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>QARQYN админ</title>
+<style>
+body{margin:0 auto;max-width:1100px;padding:16px;background:#0d1018;color:#f2f5fa;font:15px/1.5 system-ui,sans-serif}
+input,button{font:inherit;padding:8px 14px;background:#171b27;color:inherit;border:1px solid #343b4f;border-radius:6px}
+button{cursor:pointer}
+#login{max-width:300px;margin:60px auto;display:grid;gap:10px}
+[hidden]{display:none!important}
+.stats{display:flex;flex-wrap:wrap;gap:12px}
+.stats div{background:#171b27;border-radius:8px;padding:12px 20px;color:#8f98a8}
+.stats b{display:block;font-size:1.8rem;color:#f2f5fa}
+.wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;white-space:nowrap}
+th,td{padding:8px;text-align:left;border-bottom:1px solid #343b4f}
+th{color:#8f98a8}
+</style>
+</head>
+<body>
+<h1>QARQYN админ панелі</h1>
+<p id="msg" role="status"></p>
+<form id="login" hidden>
+  <input name="login" placeholder="Логин" autocomplete="username" required>
+  <input name="password" type="password" placeholder="Пароль" autocomplete="current-password" required>
+  <button>Кіру</button>
+</form>
+<div id="panel" hidden>
+  <button id="out">Шығу</button>
+  <p class="stats" id="stats"></p>
+  <h2>Сайтты кім ашты</h2><div class="wrap"><table id="visits"></table></div>
+  <h2>Ойыншылар</h2><div class="wrap"><table id="users"></table></div>
+  <h2>Серверлер</h2><div class="wrap"><table id="rooms"></table></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+// бөлек storageKey: админ кіруі Steam кіруіне тиіспейді
+const db = supabase.createClient("https://odducscxseksxobozehx.supabase.co", "sb_publishable_qXN_t_u1FtLTYShRaPvdVA_QLEi7uSs",
+  {auth:{storageKey:"qarqyn-admin"}});
+const $ = id => document.getElementById(id);
+const date = d => d ? new Date(d).toLocaleString("ru-RU") : "-";
+const device = ua => (/Mobile|Android|iPhone/.test(ua) ? "Телефон" : "Компьютер") + ", " +
+  (/Edg\//.test(ua) ? "Edge" : /OPR\//.test(ua) ? "Opera" : /Firefox/.test(ua) ? "Firefox" : /Chrome/.test(ua) ? "Chrome" : /Safari/.test(ua) ? "Safari" : "басқа");
+
+function table(id, head, rows) {
+  const row = (cells, tag) => {
+    const tr = document.createElement("tr");
+    for (const c of cells) {
+      const td = document.createElement(tag);
+      td.append(c ?? "-");
+      tr.append(td);
+    }
+    return tr;
+  };
+  $(id).replaceChildren(row(head, "th"), ...rows.map(r => row(r, "td")));
+}
+function button(text, question, fn, args) {
+  const b = document.createElement("button");
+  b.textContent = text;
+  b.onclick = async () => {
+    if (!confirm(question)) return;
+    const {error} = await db.rpc(fn, args);
+    if (error) alert(error.message);
+    load();
+  };
+  return b;
+}
+function show(logged) { $("login").hidden = logged; $("panel").hidden = !logged; }
+
+async function load() {
+  const {data:{session}} = await db.auth.getSession();
+  if (!session) return show(false);
+  const {data, error} = await db.rpc("admin_data");
+  if (error) {
+    $("msg").textContent = error.message.includes("NOT_ADMIN") ? "Бұл аккаунт админ емес." : error.message;
+    if (error.message.includes("NOT_ADMIN")) { await db.auth.signOut(); show(false); }
+    return;
+  }
+  $("msg").textContent = "";
+  show(true);
+  const online = data.visits.filter(v => v.online);
+  $("stats").replaceChildren(...[["Қазір сайтта", online.length], ["Оның қонағы", online.filter(v => !v.name).length],
+    ["Тіркелген", data.users.length], ["Серверлер", data.rooms.length]].map(([label, n]) => {
+    const d = document.createElement("div"), b = document.createElement("b");
+    b.textContent = n; d.append(b, label); return d;
+  }));
+  table("visits", ["Кім", "Құрылғы", "Бірінші кірген", "Соңғы белсенділік"],
+    data.visits.map(v => [v.name || "Қонақ", device(v.device || ""), date(v.first_seen), v.online ? "🟢 қазір" : date(v.seen_at)]));
+  table("users", ["Ник", "Steam ID", "ELO", "Тіркелген", "Соңғы кіру", ""],
+    data.users.map(u => [u.name, u.steam_id, u.rating, date(u.created_at), date(u.last_sign_in_at),
+      button(u.banned ? "Бұғаттан шығару" : "Бұғаттау", u.name + ": растайсыз ба?", "admin_ban", {p_user:u.id, p_ban:!u.banned})]));
+  table("rooms", ["Атауы", "Карта", "Формат", "Ойыншы", "Есеп", "Құрушы", "Күйі", ""],
+    data.rooms.map(r => [r.name, r.map, `${r.size}x${r.size}`, `${r.players}/${r.size * 2}`, `${r.score_blue}:${r.score_red}`, r.owner, r.status,
+      button("Өшіру", r.name + " серверін өшіру керек пе?", "admin_delete_room", {p_id:r.id})]));
+}
+$("login").onsubmit = async e => {
+  e.preventDefault();
+  const f = new FormData(e.target), name = f.get("login").trim();
+  const {error} = await db.auth.signInWithPassword({email: name.includes("@") ? name : name + "@qarqyn.local", password: f.get("password")});
+  if (error) return $("msg").textContent = "Логин не пароль қате.";
+  e.target.reset();
+  load();
+};
+$("out").onclick = async () => { await db.auth.signOut(); location.reload(); };
+load(); setInterval(load, 15000);
+</script>
+</body>
+</html>
