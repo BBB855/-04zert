@@ -170,7 +170,6 @@ async function balanceTeams(players) {
   for (const p of players) await db.from("server_players").update({team: best.includes(p) ? 1 : 2}).eq("user_id", p.user_id);
   load();
 }
-const colors = {de_dust2:"#a8741f", de_mirage:"#8a5a3a", de_inferno:"#8f3b25", de_nuke:"#2f6175", de_ancient:"#3d6b45"};
 let drawn = "";
 async function load() {
   const [s, sp, ips] = await Promise.all([
@@ -194,8 +193,10 @@ async function load() {
     const state = over ? t("over") : address ? t("live") : creating ? t("creating") : t("waiting");
 
     const banner = el("div", "", {className:"banner"});
-    // maps/de_dust2.jpg сияқты суретіңіз болса, фонға өзі шығады
-    banner.style.backgroundImage = `linear-gradient(#0d101855,#0d1018cc), url("maps/${r.map}.jpg"), linear-gradient(135deg,${colors[r.map]},#171b27)`;
+    // maps/dust.png, mirage.png, inferno.png, nuke.png, ancient.png
+    const picture = r.map.replace("de_", "").replace("2", "");
+    banner.style.backgroundImage = `linear-gradient(#00000040,#0d1018b3), url("maps/${picture}.png")`;
+    banner.style.backgroundColor = "#171b27";
     banner.append(el("b", `${r.has_password ? "🔒 " : ""}${r.name || "Server"}`),
       el("div", `${r.score_blue} : ${r.score_red}`, {className:"score"}), el("span", r.map));
     if (address && !over) banner.append(el("span", "● LIVE", {className:"badge"}));
