@@ -29,6 +29,17 @@ dialog::backdrop{background:#000b}
 .sides p{display:flex;gap:8px;align-items:center;margin:6px 0}
 .sides img{width:28px;height:28px;border-radius:50%}
 dialog form{padding:0 12px 12px;text-align:right}
+body{background:radial-gradient(circle at 50% 0,#1b2440,#0d1018 420px) no-repeat #0d1018}
+h1{font-size:1.4rem;text-transform:uppercase;letter-spacing:.05em}
+h2{font-size:1rem;margin:0 0 8px;text-transform:uppercase;letter-spacing:.06em;color:#8f98a8}
+.stats div{flex:1;min-width:130px;background:#171b27cc;border:1px solid #2b3350;border-radius:12px}
+.stats b{color:#8fa6ff}
+.box{background:#141927;border:1px solid #2b3350;border-radius:12px;padding:14px;margin:14px 0}
+.small{max-width:340px}
+#visits{max-height:230px;overflow-y:auto;font-size:.85rem}
+#visits div{display:flex;justify-content:space-between;gap:10px;padding:6px 2px;border-bottom:1px solid #232a40}
+#visits span:last-child{color:#8f98a8}
+tbody tr:hover,table tr:hover td{background:#1c2338}
 </style>
 </head>
 <body>
@@ -42,9 +53,9 @@ dialog form{padding:0 12px 12px;text-align:right}
 <div id="panel" hidden>
   <button id="out">Шығу</button>
   <p class="stats" id="stats"></p>
-  <h2>Сайтты кім ашты</h2><div class="wrap"><table id="visits"></table></div>
-  <h2>Ойыншылар</h2><div class="wrap"><table id="users"></table></div>
-  <h2>Серверлер</h2><div class="wrap"><table id="rooms"></table></div>
+  <section class="box small"><h2>Кірулер</h2><div id="visits"></div></section>
+  <section class="box"><h2>Ойыншылар</h2><div class="wrap"><table id="users"></table></div></section>
+  <section class="box"><h2>Серверлер</h2><div class="wrap"><table id="rooms"></table></div></section>
 </div>
 <dialog id="card">
   <div class="cover" id="cover"></div>
@@ -139,8 +150,12 @@ async function load() {
     const d = document.createElement("div"), b = document.createElement("b");
     b.textContent = n; d.append(b, label); return d;
   }));
-  table("visits", ["Кім", "Құрылғы", "Бірінші кірген", "Соңғы белсенділік"],
-    data.visits.map(v => [v.name || "Қонақ", device(v.device || ""), date(v.first_seen), v.online ? "🟢 қазір" : date(v.seen_at)]));
+  $("visits").replaceChildren(...data.visits.slice(0, 50).map(v => {
+    const line = el("div");
+    const time = new Date(v.seen_at).toLocaleString("ru-RU", {day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit"});
+    line.append(el("span", (v.online ? "🟢 " : "⚪ ") + device(v.device || "")), el("span", time));
+    return line;
+  }));
   table("users", ["Ник", "Күйі", "Steam ID", "ELO", "Тіркелген", "Соңғы кіру", ""],
     data.users.map(u => [u.name, mark(u.online), u.steam_id, u.rating, date(u.created_at), date(u.last_sign_in_at),
       button(u.banned ? "↩ Кері қайтару" : "Бұғаттау", u.name + ": растайсыз ба?", "admin_ban", {p_user:u.id, p_ban:!u.banned})]));
@@ -157,7 +172,7 @@ $("login").onsubmit = async e => {
   load();
 };
 $("out").onclick = async () => { await db.auth.signOut(); location.reload(); };
-load(); setInterval(load, 15000);
+load(); setInterval(load, 5000);
 </script>
 </body>
 </html>
