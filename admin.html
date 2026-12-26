@@ -156,11 +156,11 @@ async function load() {
   $("msg").textContent = "";
   show(true);
   const online = data.visits.filter(v => v.online);
-  $("visits").replaceChildren(...data.visits.slice(0, 50).map(v => {
+  $("visits").replaceChildren(...data.visits.filter(v => v.name).slice(0, 50).map(v => {
     const line = el("div");
     const time = new Date(v.seen_at).toLocaleString("ru-RU", {day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit"});
     const who = el("span", v.online ? "🟢 " : "⚪ ");
-    who.append(v.name ? copyName(v.name) : "Қонақ", " · " + device(v.device || ""));
+    who.append(copyName(v.name), " · " + device(v.device || ""));
     line.append(who, el("span", time));
     return line;
   }));
