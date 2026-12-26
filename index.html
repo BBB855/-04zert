@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <link rel="shortcut icon" href="212.png" type="image/x-icon">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,500;0,700;0,800;1,900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <title>QARQYN онлайн сервер</title>
 <style>
 :root{--bg:#0d1018;--fg:#f2f5fa;--card:#171b27;--line:#343b4f;--hot:#6080ff;color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;padding:0;background:var(--bg);color:var(--fg);font:16px/1.5 Montserrat,system-ui,sans-serif}
+body{margin:0;padding:0;background:var(--bg);color:var(--fg);font:16px/1.5 Inter,system-ui,sans-serif}
 header,li,form{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
 .hero{position:relative;isolation:isolate;overflow:hidden;min-height:690px;padding:16px;text-align:center;background:radial-gradient(circle at 50% 30%,#3a4258,#0d1018 75%)}
 .hero-video{position:absolute;z-index:-2;inset:0;width:100%;height:100%;object-fit:cover}
@@ -52,7 +52,7 @@ input{font:inherit;padding:8px 14px;border:1px solid var(--line);background:var(
 #online-label::before{content:"";display:inline-block;width:8px;height:8px;margin-right:8px;border-radius:50%;background:#2fc2ff}
 li.room{padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .banner{position:relative;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;background-size:cover;background-position:center;border-bottom:3px solid #ef4444}
-.score{font:italic 900 4rem/1 Montserrat,system-ui,sans-serif;text-shadow:0 4px 16px #000}
+.score{font:700 4rem/1 "Roboto Condensed",system-ui,sans-serif;text-shadow:0 4px 16px #000}
 .badge{position:absolute;right:10px;bottom:8px;background:#ef4444;border-radius:4px;padding:2px 8px;font-size:.75rem;font-weight:700}
 .board{display:grid;grid-template-columns:1fr 220px 1fr;gap:12px;padding:12px}
 .board .team{background:#1d2232;border-radius:8px;padding:8px}
@@ -71,6 +71,9 @@ li.room{padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidde
 @keyframes pulse{50%{opacity:.4}}
 @media(max-width:700px){.board{grid-template-columns:1fr}.score{font-size:3rem}}
 @media(prefers-reduced-motion:reduce){.loading *{animation:none!important}}
+h2,.banner>b,.team>b{font-family:"Roboto Condensed",system-ui,sans-serif;text-transform:uppercase;letter-spacing:.04em}
+.board .team,.board .team.red{border-top:3px solid var(--line)}
+.team>b{display:block;font-size:1.15rem;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -98,7 +101,7 @@ li.room{padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidde
 <h2 id="servers-title">Серверы</h2>
 <div id="me"></div>
 <form id="form" hidden>
-  <input name="name" maxlength="40" required>
+  <input name="name" maxlength="40" autocomplete="off" required>
   <input name="pass" type="password" maxlength="40" autocomplete="new-password">
   <select name="map" aria-label="Карта"><option>de_dust2</option><option>de_mirage</option><option>de_inferno</option><option>de_nuke</option><option>de_ancient</option></select>
   <select name="size" aria-label="Формат"><option value="1">1 на 1</option><option value="2">2 на 2</option><option value="5" selected>5 на 5</option></select>
@@ -118,9 +121,9 @@ let lang = "ru";
 try { lang = localStorage.lang || "ru"; } catch {}
 const keys = "subtitle online servers login logout create join leave connect copy delete noServers loadError blue red win balance giveIp ipHint ipAsk waitIp full relogin duplicate cancel steamFail authFail tokenFail sname spass askPass wrongPass creating waiting live over map format host".split(" ");
 const words = {
-  kk: ["Сервер ашып, достарыңмен ойна","желіде","Серверлер","Steam арқылы кіру","Шығу","Сервер ашу","Кіру","Бөлмеден шығу","Қосылу","Командасын көшіру","Өшіру","Әзірге сервер жоқ. Кіріп, біріншісін ашыңыз.","Жүктелмеді: ","Көк","Қызыл","жеңу мүмкіндігі","Тең бөлу","IP беру","Сервердің IP:порты (мысалы 1.2.3.4:27015)","Барлығы жиналды. IP беріңіз.","IP күтілуде","Бұл команда толы","Шығып, Steam арқылы қайта кіріңіз.","Сізде сервер бар. Алдымен оны өшіріңіз.","Кіру тоқтатылды.","Steam кіруді растамады.","Кіру сәтсіз (сервер қатесі).","Кіру сәтсіз, қайта көріңіз.","Сервер атауы","Пароль (міндетті емес)","Сервер паролін енгізіңіз","Пароль қате","Сервер жасалып жатыр…","Ойыншылар жиналуда","Матч жүріп жатыр","Матч аяқталды","Карта","Формат","Құрушы"],
-  ru: ["Создавай сервер и играй с друзьями","в сети","Серверы","Войти через Steam","Выйти","Создать сервер","Войти","Покинуть комнату","Подключиться","Скопировать команду","Удалить","Серверов пока нет. Войдите и создайте первый.","Не удалось загрузить: ","Синие","Красные","шанс победы","Сбалансировать","Выдать IP","IP:порт сервера (например 1.2.3.4:27015)","Все собрались. Выдайте IP.","Ожидаем IP","Эта команда заполнена","Выйдите и войдите через Steam заново.","У вас уже есть сервер. Сначала удалите его.","Вход отменён.","Steam не подтвердил вход.","Не удалось войти (ошибка сервера).","Не удалось войти, попробуйте ещё раз.","Название сервера","Пароль (необязательно)","Введите пароль сервера","Неверный пароль","Сервер создаётся…","Набор игроков","Матч идёт","Матч окончен","Карта","Формат","Хост"],
-  en: ["Create a server and play with friends","online","Servers","Sign in with Steam","Sign out","Create server","Join","Leave room","Connect","Copy command","Delete","No servers yet. Sign in and create the first one.","Could not load: ","Blue","Red","win chance","Balance teams","Send IP","Server IP:port (e.g. 1.2.3.4:27015)","Everyone is in. Send the IP.","Waiting for IP","This team is full","Sign out and sign in with Steam again.","You already have a server. Delete it first.","Sign-in cancelled.","Steam did not confirm the sign-in.","Sign-in failed (server error).","Sign-in failed, try again.","Server name","Password (optional)","Enter the server password","Wrong password","Creating the server…","Waiting for players","Match in progress","Match over","Map","Format","Host"]
+  kk: ["Сервер ашып, достарыңмен ойна","желіде","Серверлер","Steam арқылы кіру","Шығу","Сервер ашу","Кіру","Бөлмеден шығу","Қосылу","Командасын көшіру","Өшіру","Әзірге сервер жоқ. Кіріп, біріншісін ашыңыз.","Жүктелмеді: ","Команда","Команда","жеңу мүмкіндігі","Тең бөлу","IP беру","Сервердің IP:порты (мысалы 1.2.3.4:27015)","Барлығы жиналды. IP беріңіз.","IP күтілуде","Бұл команда толы","Шығып, Steam арқылы қайта кіріңіз.","Сізде сервер бар. Алдымен оны өшіріңіз.","Кіру тоқтатылды.","Steam кіруді растамады.","Кіру сәтсіз (сервер қатесі).","Кіру сәтсіз, қайта көріңіз.","Сервер атауы","Пароль (міндетті емес)","Сервер паролін енгізіңіз","Пароль қате","Сервер жасалып жатыр…","Ойыншылар жиналуда","Матч жүріп жатыр","Матч аяқталды","Карта","Формат","Құрушы"],
+  ru: ["Создавай сервер и играй с друзьями","в сети","Серверы","Войти через Steam","Выйти","Создать сервер","Войти","Покинуть комнату","Подключиться","Скопировать команду","Удалить","Серверов пока нет. Войдите и создайте первый.","Не удалось загрузить: ","Команда","Команда","шанс победы","Сбалансировать","Выдать IP","IP:порт сервера (например 1.2.3.4:27015)","Все собрались. Выдайте IP.","Ожидаем IP","Эта команда заполнена","Выйдите и войдите через Steam заново.","У вас уже есть сервер. Сначала удалите его.","Вход отменён.","Steam не подтвердил вход.","Не удалось войти (ошибка сервера).","Не удалось войти, попробуйте ещё раз.","Название сервера","Пароль (необязательно)","Введите пароль сервера","Неверный пароль","Сервер создаётся…","Набор игроков","Матч идёт","Матч окончен","Карта","Формат","Хост"],
+  en: ["Create a server and play with friends","online","Servers","Sign in with Steam","Sign out","Create server","Join","Leave room","Connect","Copy command","Delete","No servers yet. Sign in and create the first one.","Could not load: ","Team","Team","win chance","Balance teams","Send IP","Server IP:port (e.g. 1.2.3.4:27015)","Everyone is in. Send the IP.","Waiting for IP","This team is full","Sign out and sign in with Steam again.","You already have a server. Delete it first.","Sign-in cancelled.","Steam did not confirm the sign-in.","Sign-in failed (server error).","Sign-in failed, try again.","Server name","Password (optional)","Enter the server password","Wrong password","Creating the server…","Waiting for players","Match in progress","Match over","Map","Format","Host"]
 };
 const t = k => words[lang][keys.indexOf(k)];
 let user = null, profile = null;
@@ -212,7 +215,9 @@ async function load() {
         const other = sum(teams[1 - i]) / teams[1 - i].length;
         sub += `, ${t("win")} ${Math.round(100 / (1 + 10 ** ((other - avg) / 400)))}%`;
       }
-      col.append(el("b", `${t(i ? "red" : "blue")} (${i ? "T" : "CT"})`), el("small", sub));
+      const captain = team[0]?.profiles.name;  // бірінші кірген адам - капитан
+      col.append(el("b", captain ? `${t("blue")}: ${captain}` : `${t("blue")} ${i + 1}`),
+        el("small", `${i ? "T" : "CT"} · ${sub}`));
       for (let k = 0; k < r.size; k++) {
         const p = team[k]?.profiles;
         const slot = el(p ? "div" : "button", "", {className:"slot" + (p ? " taken" : "")});
