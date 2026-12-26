@@ -17,6 +17,18 @@ button{cursor:pointer}
 table{width:100%;border-collapse:collapse;white-space:nowrap}
 th,td{padding:8px;text-align:left;border-bottom:1px solid #343b4f}
 th{color:#8f98a8}
+.on{color:#5fe08a;font-weight:700}.off{color:#8f98a8}
+.link{background:none;border:0;padding:0;color:#6080ff;text-decoration:underline}
+dialog{width:min(560px,94vw);padding:0;background:#171b27;color:inherit;border:3px solid #6080ff;border-radius:14px;overflow:hidden}
+dialog::backdrop{background:#000b}
+.cover{min-height:220px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:12px;background:#0d1018 center/cover}
+.cover b{font-size:3rem;line-height:1.1;text-shadow:0 3px 10px #000}
+.cover span{text-shadow:0 2px 6px #000}
+.sides{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px}
+.sides>div{border:1px solid #343b4f;border-radius:8px;padding:8px;min-width:0;overflow-wrap:anywhere}
+.sides p{display:flex;gap:8px;align-items:center;margin:6px 0}
+.sides img{width:28px;height:28px;border-radius:50%}
+dialog form{padding:0 12px 12px;text-align:right}
 </style>
 </head>
 <body>
@@ -34,6 +46,11 @@ th{color:#8f98a8}
   <h2>Ойыншылар</h2><div class="wrap"><table id="users"></table></div>
   <h2>Серверлер</h2><div class="wrap"><table id="rooms"></table></div>
 </div>
+<dialog id="card">
+  <div class="cover" id="cover"></div>
+  <div class="sides" id="sides"></div>
+  <form method="dialog"><button>Жабу</button></form>
+</dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 // бөлек storageKey: админ кіруі Steam кіруіне тиіспейді
@@ -67,6 +84,42 @@ function button(text, question, fn, args) {
   };
   return b;
 }
+function mark(online) {
+  const e = document.createElement("span");
+  e.textContent = online ? "● Онлайн" : "○ Офлайн";
+  e.className = online ? "on" : "off";
+  return e;
+}
+function el(tag, text = "") {
+  return Object.assign(document.createElement(tag), {textContent:text});
+}
+function nameButton(r) {
+  const b = el("button", r.name || "Server");
+  b.className = "link";
+  b.onclick = () => openRoom(r);
+  return b;
+}
+async function openRoom(r) {
+  const {data, error} = await db.from("server_players").select("team, profiles(name, avatar, rating)").eq("server_id", r.id).order("joined_at");
+  if (error) return alert(error.message);
+  // maps/dust.png, mirage.png, inferno.png, nuke.png, ancient.png
+  const picture = r.map.replace("de_", "").replace("2", "");
+  $("cover").style.backgroundImage = `linear-gradient(#0000,#0d1018dd), url("maps/${picture}.png")`;
+  $("cover").replaceChildren(el("span", r.name || "Server"), el("b", `${r.score_blue} : ${r.score_red}`),
+    el("span", `${r.map} · ${r.size}x${r.size} · ${r.owner}`));
+  $("sides").replaceChildren(...[1, 2].map(n => {
+    const team = data.filter(x => x.team === n), box = el("div");
+    box.append(el("strong", team[0] ? "Команда: " + team[0].profiles.name : "Команда " + n));
+    for (const {profiles:u} of team) {
+      const line = el("p"), img = el("img");
+      img.src = u.avatar || ""; img.alt = "";
+      line.append(img, `${u.name} (${u.rating})`);
+      box.append(line);
+    }
+    return box;
+  }));
+  $("card").showModal();
+}
 function show(logged) { $("login").hidden = logged; $("panel").hidden = !logged; }
 
 async function load() {
@@ -88,11 +141,11 @@ async function load() {
   }));
   table("visits", ["Кім", "Құрылғы", "Бірінші кірген", "Соңғы белсенділік"],
     data.visits.map(v => [v.name || "Қонақ", device(v.device || ""), date(v.first_seen), v.online ? "🟢 қазір" : date(v.seen_at)]));
-  table("users", ["Ник", "Steam ID", "ELO", "Тіркелген", "Соңғы кіру", ""],
-    data.users.map(u => [u.name, u.steam_id, u.rating, date(u.created_at), date(u.last_sign_in_at),
-      button(u.banned ? "Бұғаттан шығару" : "Бұғаттау", u.name + ": растайсыз ба?", "admin_ban", {p_user:u.id, p_ban:!u.banned})]));
+  table("users", ["Ник", "Күйі", "Steam ID", "ELO", "Тіркелген", "Соңғы кіру", ""],
+    data.users.map(u => [u.name, mark(u.online), u.steam_id, u.rating, date(u.created_at), date(u.last_sign_in_at),
+      button(u.banned ? "↩ Кері қайтару" : "Бұғаттау", u.name + ": растайсыз ба?", "admin_ban", {p_user:u.id, p_ban:!u.banned})]));
   table("rooms", ["Атауы", "Карта", "Формат", "Ойыншы", "Есеп", "Құрушы", "Күйі", ""],
-    data.rooms.map(r => [r.name, r.map, `${r.size}x${r.size}`, `${r.players}/${r.size * 2}`, `${r.score_blue}:${r.score_red}`, r.owner, r.status,
+    data.rooms.map(r => [nameButton(r), r.map, `${r.size}x${r.size}`, `${r.players}/${r.size * 2}`, `${r.score_blue}:${r.score_red}`, r.owner, r.status,
       button("Өшіру", r.name + " серверін өшіру керек пе?", "admin_delete_room", {p_id:r.id})]));
 }
 $("login").onsubmit = async e => {
