@@ -23,7 +23,7 @@ button,select,a.btn{font:inherit;padding:8px 14px;border:1px solid var(--line);b
 #auth{background:var(--hot);border:0;border-radius:6px;color:#fff;font-weight:700}
 h1{font-size:clamp(2.2rem,6vw,4.8rem);line-height:1.05;margin:80px auto 16px;max-width:12em}
 .hero>p{position:relative;z-index:1}
-.online{position:relative;z-index:1;display:inline-block;margin:16px;padding:10px 20px;background:rgb(20 24 36 / 26%);;border-radius:8px}
+.online{position:relative;z-index:1;display:inline-block;margin:16px;padding:10px 20px;background:rgb(20 24 36 / 26%);border-radius:8px}
 .online b{font-size:1.8rem;color:#5fe08a;margin-right:8px}
 main{max-width:1000px;margin:auto;padding:24px 16px}
 h2{font-size:1.4rem}
@@ -50,6 +50,27 @@ input{font:inherit;padding:8px 14px;border:1px solid var(--line);background:var(
 .online b{font-size:1.8rem;font-weight:500;line-height:1.3;color:#fff;margin:0}
 #online-label{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:#8f98a8}
 #online-label::before{content:"";display:inline-block;width:8px;height:8px;margin-right:8px;border-radius:50%;background:#2fc2ff}
+li.room{padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.banner{position:relative;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;background-size:cover;background-position:center;border-bottom:3px solid #ef4444}
+.score{font:italic 900 4rem/1 Montserrat,system-ui,sans-serif;text-shadow:0 4px 16px #000}
+.badge{position:absolute;right:10px;bottom:8px;background:#ef4444;border-radius:4px;padding:2px 8px;font-size:.75rem;font-weight:700}
+.board{display:grid;grid-template-columns:1fr 220px 1fr;gap:12px;padding:12px}
+.board .team{background:#1d2232;border-radius:8px;padding:8px}
+.team small{display:block;color:#8f98a8}
+.info div{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--line);font-size:.85rem}
+.info span:first-child{color:#8f98a8}
+.info .state{justify-content:center;border:1px solid var(--line);border-radius:6px}
+.slot{background:#2b3142}.slot.taken{background:#15803d}
+.slot span{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis}.slot span small{color:#d5f5df}
+.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:0 12px 12px}
+.actions p{width:100%;margin:0}
+.loading{display:flex;gap:14px;align-items:center;justify-content:center;padding:14px}
+.loading i{width:34px;height:34px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--hot);animation:spin .9s linear infinite}
+.loading b{animation:pulse 1.4s ease-in-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{50%{opacity:.4}}
+@media(max-width:700px){.board{grid-template-columns:1fr}.score{font-size:3rem}}
+@media(prefers-reduced-motion:reduce){.loading *{animation:none!important}}
 </style>
 </head>
 <body>
@@ -95,11 +116,11 @@ const db = supabase.createClient(URL_, KEY);
 const $ = id => document.getElementById(id);
 let lang = "ru";
 try { lang = localStorage.lang || "ru"; } catch {}
-const keys = "subtitle online servers login logout create join leave connect copy delete noServers loadError blue red win balance giveIp ipHint ipAsk waitIp full relogin duplicate cancel steamFail authFail tokenFail sname spass askPass wrongPass".split(" ");
+const keys = "subtitle online servers login logout create join leave connect copy delete noServers loadError blue red win balance giveIp ipHint ipAsk waitIp full relogin duplicate cancel steamFail authFail tokenFail sname spass askPass wrongPass creating waiting live over map format host".split(" ");
 const words = {
-  kk: ["Сервер ашып, достарыңмен ойна","желіде","Серверлер","Steam арқылы кіру","Шығу","Сервер ашу","Кіру","Бөлмеден шығу","Қосылу","Командасын көшіру","Өшіру","Әзірге сервер жоқ. Кіріп, біріншісін ашыңыз.","Жүктелмеді: ","Көк","Қызыл","жеңу мүмкіндігі","Тең бөлу","IP беру","Сервердің IP:порты (мысалы 1.2.3.4:27015)","Барлығы жиналды. IP беріңіз.","IP күтілуде","Бұл команда толы","Шығып, Steam арқылы қайта кіріңіз.","Сізде сервер бар. Алдымен оны өшіріңіз.","Кіру тоқтатылды.","Steam кіруді растамады.","Кіру сәтсіз (сервер қатесі).","Кіру сәтсіз, қайта көріңіз.","Сервер атауы","Пароль (міндетті емес)","Сервер паролін енгізіңіз","Пароль қате"],
-  ru: ["Создавай сервер и играй с друзьями","в сети","Серверы","Войти через Steam","Выйти","Создать сервер","Войти","Покинуть комнату","Подключиться","Скопировать команду","Удалить","Серверов пока нет. Войдите и создайте первый.","Не удалось загрузить: ","Синие","Красные","шанс победы","Сбалансировать","Выдать IP","IP:порт сервера (например 1.2.3.4:27015)","Все собрались. Выдайте IP.","Ожидаем IP","Эта команда заполнена","Выйдите и войдите через Steam заново.","У вас уже есть сервер. Сначала удалите его.","Вход отменён.","Steam не подтвердил вход.","Не удалось войти (ошибка сервера).","Не удалось войти, попробуйте ещё раз.","Название сервера","Пароль (необязательно)","Введите пароль сервера","Неверный пароль"],
-  en: ["Create a server and play with friends","online","Servers","Sign in with Steam","Sign out","Create server","Join","Leave room","Connect","Copy command","Delete","No servers yet. Sign in and create the first one.","Could not load: ","Blue","Red","win chance","Balance teams","Send IP","Server IP:port (e.g. 1.2.3.4:27015)","Everyone is in. Send the IP.","Waiting for IP","This team is full","Sign out and sign in with Steam again.","You already have a server. Delete it first.","Sign-in cancelled.","Steam did not confirm the sign-in.","Sign-in failed (server error).","Sign-in failed, try again.","Server name","Password (optional)","Enter the server password","Wrong password"]
+  kk: ["Сервер ашып, достарыңмен ойна","желіде","Серверлер","Steam арқылы кіру","Шығу","Сервер ашу","Кіру","Бөлмеден шығу","Қосылу","Командасын көшіру","Өшіру","Әзірге сервер жоқ. Кіріп, біріншісін ашыңыз.","Жүктелмеді: ","Көк","Қызыл","жеңу мүмкіндігі","Тең бөлу","IP беру","Сервердің IP:порты (мысалы 1.2.3.4:27015)","Барлығы жиналды. IP беріңіз.","IP күтілуде","Бұл команда толы","Шығып, Steam арқылы қайта кіріңіз.","Сізде сервер бар. Алдымен оны өшіріңіз.","Кіру тоқтатылды.","Steam кіруді растамады.","Кіру сәтсіз (сервер қатесі).","Кіру сәтсіз, қайта көріңіз.","Сервер атауы","Пароль (міндетті емес)","Сервер паролін енгізіңіз","Пароль қате","Сервер жасалып жатыр…","Ойыншылар жиналуда","Матч жүріп жатыр","Матч аяқталды","Карта","Формат","Құрушы"],
+  ru: ["Создавай сервер и играй с друзьями","в сети","Серверы","Войти через Steam","Выйти","Создать сервер","Войти","Покинуть комнату","Подключиться","Скопировать команду","Удалить","Серверов пока нет. Войдите и создайте первый.","Не удалось загрузить: ","Синие","Красные","шанс победы","Сбалансировать","Выдать IP","IP:порт сервера (например 1.2.3.4:27015)","Все собрались. Выдайте IP.","Ожидаем IP","Эта команда заполнена","Выйдите и войдите через Steam заново.","У вас уже есть сервер. Сначала удалите его.","Вход отменён.","Steam не подтвердил вход.","Не удалось войти (ошибка сервера).","Не удалось войти, попробуйте ещё раз.","Название сервера","Пароль (необязательно)","Введите пароль сервера","Неверный пароль","Сервер создаётся…","Набор игроков","Матч идёт","Матч окончен","Карта","Формат","Хост"],
+  en: ["Create a server and play with friends","online","Servers","Sign in with Steam","Sign out","Create server","Join","Leave room","Connect","Copy command","Delete","No servers yet. Sign in and create the first one.","Could not load: ","Blue","Red","win chance","Balance teams","Send IP","Server IP:port (e.g. 1.2.3.4:27015)","Everyone is in. Send the IP.","Waiting for IP","This team is full","Sign out and sign in with Steam again.","You already have a server. Delete it first.","Sign-in cancelled.","Steam did not confirm the sign-in.","Sign-in failed (server error).","Sign-in failed, try again.","Server name","Password (optional)","Enter the server password","Wrong password","Creating the server…","Waiting for players","Match in progress","Match over","Map","Format","Host"]
 };
 const t = k => words[lang][keys.indexOf(k)];
 let user = null, profile = null;
@@ -146,35 +167,60 @@ async function balanceTeams(players) {
   for (const p of players) await db.from("server_players").update({team: best.includes(p) ? 1 : 2}).eq("user_id", p.user_id);
   load();
 }
+const colors = {de_dust2:"#a8741f", de_mirage:"#8a5a3a", de_inferno:"#8f3b25", de_nuke:"#2f6175", de_ancient:"#3d6b45"};
+let drawn = "";
 async function load() {
   const [s, sp, ips] = await Promise.all([
-    db.from("servers").select().order("created_at"),
+    db.from("servers").select("*, host:profiles!servers_owner_fkey(name)").order("created_at"),
     db.from("server_players").select("*, profiles(*)").order("joined_at"),
     db.from("server_ips").select()]);
   const err = s.error || sp.error || ips.error;
   if (err) return say(t("loadError") + err.message);
+  // өзгеріс болмаса қайта салмаймыз, сонда анимация үзілмейді
+  const snapshot = JSON.stringify([s.data, sp.data, ips.data, lang, user?.id]);
+  if (snapshot === drawn) return;
+  drawn = snapshot;
   const mine = sp.data.find(x => x.user_id === user?.id);
   $("list").replaceChildren(...s.data.map(r => {
     const li = el("li", "", {className:"room"});
     const players = sp.data.filter(x => x.server_id === r.id);
     const full = players.length === r.size * 2, owner = user?.id === r.owner;
-    li.append(el("b", `${r.has_password ? "🔒 " : ""}${r.name || "Server"}: ${r.map}, ${r.size} vs ${r.size}, ${players.length}/${r.size * 2}`));
+    const address = ips.data.find(x => x.server_id === r.id)?.address;
+    const over = Math.max(r.score_blue, r.score_red) >= 13;
+    const creating = !address && (r.status === "starting" || (full && r.status === "pending"));
+    const state = over ? t("over") : address ? t("live") : creating ? t("creating") : t("waiting");
+
+    const banner = el("div", "", {className:"banner"});
+    // maps/de_dust2.jpg сияқты суретіңіз болса, фонға өзі шығады
+    banner.style.backgroundImage = `linear-gradient(#0d101855,#0d1018cc), url("maps/${r.map}.jpg"), linear-gradient(135deg,${colors[r.map]},#171b27)`;
+    banner.append(el("b", `${r.has_password ? "🔒 " : ""}${r.name || "Server"}`),
+      el("div", `${r.score_blue} : ${r.score_red}`, {className:"score"}), el("span", r.map));
+    if (address && !over) banner.append(el("span", "● LIVE", {className:"badge"}));
+    li.append(banner);
+    if (creating) {
+      const box = el("div", "", {className:"loading", role:"status"});
+      box.append(el("i"), el("b", t("creating")));
+      li.append(box);
+    }
+
     const teams = [1, 2].map(n => players.filter(p => p.team === n));
-    const box = el("div", "", {className:"teams"});
-    teams.forEach((team, i) => {
+    const cols = teams.map((team, i) => {
       const col = el("div", "", {className:"team " + (i ? "red" : "blue")});
-      let title = t(i ? "red" : "blue");
+      const avg = team.length ? Math.round(sum(team) / team.length) : 0;
+      let sub = `AVG ELO: ${avg || "-"}`;
       if (teams[0].length && teams[1].length) {
-        const avg = a => sum(a) / a.length;
-        const chance = Math.round(100 / (1 + 10 ** ((avg(teams[1 - i]) - avg(team)) / 400)));
-        title += `: ${t("win")} ${chance}%`;
+        const other = sum(teams[1 - i]) / teams[1 - i].length;
+        sub += `, ${t("win")} ${Math.round(100 / (1 + 10 ** ((other - avg) / 400)))}%`;
       }
-      col.append(el("b", title));
+      col.append(el("b", `${t(i ? "red" : "blue")} (${i ? "T" : "CT"})`), el("small", sub));
       for (let k = 0; k < r.size; k++) {
         const p = team[k]?.profiles;
         const slot = el(p ? "div" : "button", "", {className:"slot" + (p ? " taken" : "")});
-        if (p) slot.append(el("img", "", {src:p.avatar || "", alt:""}), el("span", `${p.name} (${p.rating})`));
-        else {
+        if (p) {
+          const text = el("span", p.name);
+          text.append(el("br"), el("small", `ELO ${p.rating} · K/D ${p.kd ?? "?"} · ${p.hours ?? "?"} ${lang === "en" ? "h" : lang === "kk" ? "сағ" : "ч"}`));
+          slot.append(el("img", "", {src:p.avatar || "", alt:""}), text);
+        } else {
           slot.textContent = user && !mine ? "+ " + t("join") : "";
           slot.disabled = !user || !!mine;
           slot.onclick = () => {
@@ -184,24 +230,31 @@ async function load() {
         }
         col.append(slot);
       }
-      box.append(col);
+      return col;
     });
-    li.append(box);
-    const btn = (text, onclick) => li.append(el("button", text, {onclick}));
-    const address = ips.data.find(x => x.server_id === r.id)?.address || (mine?.server_id === r.id && r.address);
+    const info = el("div", "", {className:"info"});
+    info.append(el("div", state, {className:"state"}));
+    for (const [k, v] of [["map", r.map], ["format", `${r.size}x${r.size}`], ["host", r.host?.name || "?"]]) {
+      const row = el("div");
+      row.append(el("span", t(k)), el("span", v));
+      info.append(row);
+    }
+    const board = el("div", "", {className:"board"});
+    board.append(cols[0], info, cols[1]);
+    li.append(board);
+
+    const actions = el("div", "", {className:"actions"});
+    const btn = (text, onclick) => actions.append(el("button", text, {onclick}));
     if (address) {
-      li.append(el("p", "connect " + address), el("a", t("connect"), {className:"btn", href:"steam://connect/" + address}));
+      actions.append(el("p", "connect " + address), el("a", t("connect"), {className:"btn", href:"steam://connect/" + address}));
       btn(t("copy"), () => navigator.clipboard.writeText("connect " + address));
-    } else if (full) li.append(el("p", owner ? t("ipAsk") : t("waitIp")));
+    }
     if (mine?.server_id === r.id) btn(t("leave"), () => run(db.from("server_players").delete().eq("user_id", user.id)));
     if (owner) {
-      if (players.length > 1) btn(t("balance"), () => balanceTeams(players));
-      if (full) btn(t("giveIp"), () => {
-        const ip = prompt(t("ipHint"), address || "");
-        if (ip) run(db.from("server_ips").upsert({server_id:r.id, address:ip.trim()}));
-      });
+      if (players.length > 1 && !address && !creating) btn(t("balance"), () => balanceTeams(players));
       btn(t("delete"), () => run(db.from("servers").delete().eq("id", r.id)));
     }
+    li.append(actions);
     return li;
   }));
   if (!s.data.length) $("list").append(el("li", t("noServers")));
