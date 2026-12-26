@@ -155,7 +155,7 @@ document.querySelectorAll("[data-lang]").forEach(b => b.onclick = () => applyLan
 async function run(q) {
   const {error} = await q;
   const m = error?.message || "";
-  say(m.includes("TEAM_FULL") ? t("full") : m.includes("WRONG_PASSWORD") ? t("wrongPass") : m);
+  say(m.includes("BANNED") ? {kk:"Сіз бұғатталғансыз", ru:"Вы заблокированы", en:"You are banned"}[lang] : m.includes("TEAM_FULL") ? t("full") : m.includes("WRONG_PASSWORD") ? t("wrongPass") : m);
   load();
 }
 // Екі команданың рейтингі ең жақын болатын бөлуді табады
@@ -305,6 +305,9 @@ room.on("presence", {event:"sync"}, () => $("online").textContent = Object.keys(
     $("form").hidden = false;
     profile = (await db.from("profiles").select().eq("id", user.id).maybeSingle()).data;
   }
+  // админ панель үшін "мен сайттамын" белгісі (қонақтар да)
+  const beat = () => db.rpc("visit", {p_vid:vid, p_device:navigator.userAgent}).then();
+  beat(); setInterval(beat, 60000);
   const notice = $("msg").textContent;
   applyLanguage(lang); setInterval(load, 5000);
   if (user && !profile && !notice) say(t("relogin"));
